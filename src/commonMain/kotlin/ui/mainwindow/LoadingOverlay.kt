@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.ui
+package garden.ephemeral.hex.ui.mainwindow
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.width

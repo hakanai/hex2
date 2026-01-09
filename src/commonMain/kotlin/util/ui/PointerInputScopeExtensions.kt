@@ -4,51 +4,51 @@ import androidx.compose.foundation.gestures.awaitDragOrCancellation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.isShiftPressed
 
-fun AwaitPointerEventScope.detectCombinedTapAndDragGestures() =
-    this.awaitEachGesture {
-        val down = awaitFirstDown()
-        val isShiftPressed = currentEvent.keyboardModifiers.isShiftPressed
-        println("down = $down")
+/**
+ * Utility glue code to handle a combination of tap and drag events,
+ * while making the calling side look less messy.
+ *
+ * @receiver the pointer input scope.
+ * @param onDragStart a callback called when a drag has started.
+ * @param onDrag a callback called multiple times during the drag.
+ * @param onDragEnd a callback called when a drag ends.
+ * @param onTap a callback called when a tap occurs.
+ * @param onShiftedTapOrDrag a callback called when shift is held and either a tap or a drag occurs.
+ */
+suspend fun PointerInputScope.detectCombinedTapAndDragGestures(
+    onDragStart: (PointerInputChange) -> Unit = {},
+    onDrag: (PointerInputChange) -> Unit = {},
+    onDragEnd: () -> Unit = {},
+    onTap: (PointerInputChange) -> Unit,
+    onShiftedTapOrDrag: (PointerInputChange) -> Unit = {},
+) = awaitEachGesture {
+    val down = awaitFirstDown()
+    val isShiftPressed = currentEvent.keyboardModifiers.isShiftPressed
 
-        if (isShiftPressed) {
+    if (isShiftPressed) {
+        while (true) {
+            val change = awaitDragOrCancellation(pointerId = down.id) ?: break
+            onShiftedTapOrDrag(change)
+        }
+    } else {
+        val dragStart = awaitTouchSlopOrCancellation(pointerId = down.id) { change, _ ->
+            change.consume()
+            onDragStart(change)
+        }
+
+        if (dragStart != null) {
             while (true) {
                 val change = awaitDragOrCancellation(pointerId = down.id) ?: break
-                state.extendSelection(
-                    lead = currentScrollContext.getFileOffsetAtViewOffset(
-                        change.position
-                    )
-                )
+                onDrag(change)
             }
+
+            onDragEnd()
         } else {
-            val dragStart = awaitTouchSlopOrCancellation(pointerId = down.id) { change, _ ->
-                change.consume()
-                state.beginDraggedSelection(
-                    anchor = currentScrollContext.getFileOffsetAtViewOffset(
-                        change.position
-                    )
-                )
-            }
-
-            if (dragStart != null) {
-                while (true) {
-                    val change = awaitDragOrCancellation(pointerId = down.id) ?: break
-                    state.extendDraggedSelection(
-                        lead = currentScrollContext.getFileOffsetAtViewOffset(
-                            change.position
-                        )
-                    )
-                }
-
-                state.cancelDraggedSelection()
-            } else {
-                state.beginSelection(
-                    anchor = currentScrollContext.getFileOffsetAtViewOffset(
-                        down.position
-                    )
-                )
-            }
+            onTap(down)
         }
     }
+}

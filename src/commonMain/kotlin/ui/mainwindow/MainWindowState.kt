@@ -1,7 +1,8 @@
-package garden.ephemeral.hex.ui
+package garden.ephemeral.hex.ui.mainwindow
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -55,22 +56,25 @@ class MainWindowState(
      * but how do we determine that?
      * The file being mutated by someone else is a hard problem in general.
      */
-    var fileSize by mutableStateOf(0L)
+    var fileSize by mutableLongStateOf(0L)
         private set
 
     /**
      * The size of a single chunk in the file, in bytes.
      *
-     * Chunks are used as a means of dividing the file up so that we can support
-     * more than [Int.MAX_VALUE] rows in the hex view, but they also turn out to be
-     * a convenient size for caching.
+     * We used to use this to divide the file up so that we could support more than
+     * [Int.MAX_VALUE] rows in the view, but it turns out using lazy lists was not
+     * performant. Converting to a single hand-painted canvas with its own virtual
+     * scrolling was not only much faster, but removed the Int limitation.
+     *
+     * However, chunking the file is still a good idea for performance reasons.
      */
-    val chunkSize = 8192
+    val chunkSize = 8192L
 
     /**
      * The number of chunks in the file. Derived from [fileSize] and [chunkSize].
      */
-    var chunkCount by mutableStateOf(0)
+    var chunkCount by mutableLongStateOf(0L)
         private set
 
     private var chunkCache by mutableStateOf(ChunkCache(ChunkLoaderImpl()))
@@ -110,7 +114,7 @@ class MainWindowState(
      * @param chunkIndex the index of the chunk to get.
      * @param coroutineScope a coroutine scope used to launch background tasks.
      */
-    fun getChunk(chunkIndex: Int, coroutineScope: CoroutineScope): Chunk {
+    fun getChunk(chunkIndex: Long, coroutineScope: CoroutineScope): Chunk {
         return chunkCache.getChunk(chunkIndex, coroutineScope)
     }
 
@@ -142,13 +146,7 @@ class MainWindowState(
 
     private fun onFileSizeChanged(newFileSize: Long) {
         fileSize = newFileSize
-
-        val temp = ((fileSize + chunkSize - 1) / chunkSize)
-        if (temp > Int.MAX_VALUE) {
-            throw UnsupportedOperationException("Chunk count for file size $fileSize exceeds the maximum size we can support. If this happens, you're dealing with truly gigantic files, and might have to try and solve the real problem of making LazyColumn support Long indices and sizes.")
-        }
-        chunkCount = temp.toInt()
-
+        chunkCount = (fileSize + chunkSize - 1) / chunkSize
         chunkCache = ChunkCache(ChunkLoaderImpl())
     }
 
@@ -283,17 +281,17 @@ class MainWindowState(
     }
 
     private inner class ChunkLoaderImpl : ChunkLoader {
-        override fun getChunkCount(): Int {
+        override fun getChunkCount(): Long {
             return chunkCount
         }
 
-        override fun getChunkExtent(chunkIndex: Int): ChunkExtent {
+        override fun getChunkExtent(chunkIndex: Long): ChunkExtent {
             requireNonNegative(chunkIndex, "chunkIndex")
-            val chunkOffset = chunkIndex.toLong() * chunkSize
+            val chunkOffset = chunkIndex * chunkSize
             val chunkSize = if (chunkIndex < chunkCount - 1) {
                 chunkSize
             } else {
-                chunkSize.coerceAtMost((fileSize - chunkOffset).toInt())
+                chunkSize.coerceAtMost(fileSize - chunkOffset)
             }
             return ChunkExtent(offset = chunkOffset, size = chunkSize)
         }
@@ -301,7 +299,7 @@ class MainWindowState(
         override suspend fun readChunk(chunkExtent: ChunkExtent): ImmutableByteArray {
             val mappedFile = ensureOpened().mappedFile
             return mappedFile
-                .slice(offset = chunkExtent.offset, byteSize = chunkExtent.size.toLong())
+                .slice(offset = chunkExtent.offset, byteSize = chunkExtent.size)
                 .copyToImmutableByteArray()
         }
     }

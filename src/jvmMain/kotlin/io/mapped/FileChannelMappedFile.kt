@@ -1,22 +1,47 @@
 package garden.ephemeral.hex.io.mapped
 
+import garden.ephemeral.hex.util.closingInOrder
+import garden.ephemeral.hex.util.newDependent
+import java.lang.AutoCloseable
 import java.lang.foreign.Arena
 import java.lang.foreign.MemorySegment
 import java.nio.channels.FileChannel
 
-internal class JvmFileChannelMappedFile private constructor(
+/**
+ * JVM implementation of a mapped file backed by a [FileChannel].
+ */
+internal class FileChannelMappedFile private constructor(
     private val fileChannel: FileChannel,
-    private val memoryArena: Arena = Arena.ofShared(),
-    private val mappedSegment: MemorySegment = fileChannel.map(
-        FileChannel.MapMode.READ_ONLY, 0L, fileChannel.size(),
-        memoryArena
-    )
-) : MappedFile by JvmMemorySegmentMappedFile(mappedSegment), CloseableMappedFile {
+    private val memoryArena: Arena,
+    private val mappedSegment: MemorySegment,
+) : MemorySegmentMappedFile(mappedSegment),
+    AutoCloseable by closingInOrder(memoryArena, fileChannel),
+    CloseableMappedFile {
 
-    override fun close() =
-        try {
-            memoryArena.close()
-        } finally {
-            fileChannel.close()
-        }
+    companion object {
+        /**
+         * Factory method standing in as the constructor, so you only need to pass in the channel.
+         *
+         * @param fileChannel the file channel.
+         * @return the mapped file.
+         */
+        operator fun invoke(fileChannel: FileChannel): CloseableMappedFile =
+            Arena.ofShared()
+                .newDependent { memoryArena ->
+                    // We don't actually _need_ to keep the channel open once we have mapped it, but doing
+                    // so indicates that we intend to claim ownership over the file, and may prevent some
+                    // awkward situations.
+                    val mappedSegment = checkNotNull(
+                        fileChannel.map(
+                            FileChannel.MapMode.READ_ONLY, 0L, fileChannel.size(),
+                            memoryArena
+                        )
+                    )
+                    FileChannelMappedFile(
+                        fileChannel = fileChannel,
+                        memoryArena = memoryArena,
+                        mappedSegment = mappedSegment
+                    )
+                }
+    }
 }

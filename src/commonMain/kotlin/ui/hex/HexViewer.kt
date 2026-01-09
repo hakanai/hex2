@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.ui
+package garden.ephemeral.hex.ui.hex
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -47,8 +47,8 @@ import androidx.compose.ui.unit.toIntSize
 import androidx.compose.ui.unit.toOffset
 import garden.ephemeral.hex.generated.resources.Res
 import garden.ephemeral.hex.generated.resources.decoded_text
-import garden.ephemeral.hex.io.BinaryFileState
 import garden.ephemeral.hex.io.chunked.Chunk
+import garden.ephemeral.hex.ui.mainwindow.MainWindowState
 import garden.ephemeral.hex.util.ui.detectCombinedTapAndDragGestures
 import garden.ephemeral.hex.util.ui.isMenuShortcutKeyPressed
 import kotlinx.coroutines.delay
@@ -58,7 +58,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HexViewer(
-    state: BinaryFileState,
+    state: MainWindowState,
     scrollState: HexViewerScrollState = rememberHexViewerScrollState(),
     colors: HexViewerColors = HexViewerDefaults.colors(),
     typography: HexViewerTypography = HexViewerDefaults.typography(colors = colors),
@@ -202,7 +202,7 @@ fun HexViewer(
                 }
             }
 
-            var previousChunkIndex = -1
+            var previousChunkIndex = -1L
             var previousChunk: Chunk? = null
 
             for (viewRowIndex in 0..<scrollContext.visibleRowCount) {
@@ -210,7 +210,7 @@ fun HexViewer(
                 val y = metrics.headerHeight - scrollContext.pixelOffset + viewRowIndex * metrics.rowHeight
 
                 val rowStartOffset = modelRowIndex * HexViewerDefaults.BytesPerRow
-                val chunkIndex = (rowStartOffset / state.chunkSize).toInt()
+                val chunkIndex = rowStartOffset / state.chunkSize
                 val chunk = if (previousChunk != null && previousChunkIndex == chunkIndex) {
                     previousChunk
                 } else {
@@ -218,7 +218,7 @@ fun HexViewer(
                     previousChunk = state.getChunk(chunkIndex, coroutineScope)
                     previousChunk
                 }
-                val rowStartOffsetWithinChunk = rowStartOffset.mod(state.chunkSize)
+                val rowStartOffsetWithinChunk = rowStartOffset.mod(state.chunkSize).toInt()
 
                 cell(
                     left = metrics.offsetColumn.startWithPadding, top = y,

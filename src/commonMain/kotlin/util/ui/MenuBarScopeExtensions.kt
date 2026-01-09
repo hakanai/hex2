@@ -7,10 +7,10 @@ import org.jetbrains.compose.resources.StringResource
 
 @Composable
 fun MenuBarScope.Menu(
-    resource: StringResource,
+    textWithMnemonic: StringResource,
     enabled: Boolean = true,
     content: @Composable MenuScope.() -> Unit,
 ) {
-    val (text, mnemonic) = textWithMnemonic(resource)
+    val (text, mnemonic) = textWithMnemonic(textWithMnemonic)
     Menu(text = text, mnemonic = mnemonic, enabled = enabled, content = content)
 }

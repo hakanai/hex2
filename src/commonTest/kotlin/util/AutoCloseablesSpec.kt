@@ -1,57 +1,120 @@
 package garden.ephemeral.hex.util
 
-import kotlin.jvm.functions.Function2
+import io.kotest.assertions.throwables.shouldNotThrowAnyUnit
+import io.kotest.assertions.throwables.shouldThrowUnit
+import io.kotest.core.spec.style.FreeSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.should
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.throwable.shouldHaveMessage
+import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
-fun main() {
-    // TODO: Hammer down this API to something actually clean and useful.
-    initializing {
-        val innerResource = Resource { throw RuntimeException("Synthetic 1") }.closeOnFailure()
+@OptIn(ExperimentalAtomicApi::class)
+class AutoCloseablesSpec : FreeSpec({
+    "closingInOrder" - {
+        "closes the closeables in the expected order" {
+            val closed = mutableListOf<String>()
+            val resource1 = SampleResource(name = "resource1", onClose = {
+                closed.shouldBeEmpty()
+                closed.add("resource1")
+            })
+            val resource2 = SampleResource(name = "resource2", onClose = {
+                closed.shouldContainExactly("resource1")
+                closed.add("resource2")
+            })
+            closed.shouldBeEmpty()
+            shouldNotThrowAnyUnit {
+                closingInOrder(resource1, resource2).close()
+            }
+            closed.shouldContainExactly("resource1", "resource2")
+        }
 
-        val innerResource2 = OuterResource(innerResource) { throw RuntimeException("Synthetic 2") }.closeOnFailure()
+        "propagates the exception if the first closeable throws" {
+            val resource1 = SampleResource(name = "resource1", onClose = throwing("resource1"))
+            val resource2 = SampleResource(name = "resource2")
+            shouldThrowUnit<SyntheticException> {
+                closingInOrder(resource1, resource2).close()
+            }.shouldHaveMessage("resource1")
+        }
 
-        OuterResource(innerResource2, onClose = {})
-    }.use { _ ->
-        // some action
-    }
-}
+        "propagates the exception if the second closeable throws" {
+            val resource1 = SampleResource(name = "resource1")
+            val resource2 = SampleResource(name = "resource2", onClose = throwing("resource2"))
+            shouldThrowUnit<SyntheticException> {
+                closingInOrder(resource1, resource2).close()
+            }.shouldHaveMessage("resource2")
+        }
 
-class Resource(private val onClose: () -> Unit) : AutoCloseable {
-    override fun close() = onClose()
-}
-
-class OuterResource(private val innerResource: AutoCloseable, private val onClose: () -> Unit) : AutoCloseable {
-    override fun close() {
-        var cause: Throwable? = null
-        try {
-            onClose()
-        } catch (e: Exception) {
-            cause = e
-            throw e
-        } finally {
-            innerResource.closeFinally(cause)
+        "propagates the first exception if both throw" {
+            val resource1 = SampleResource(name = "resource1", onClose = throwing("resource1"))
+            val resource2 = SampleResource(name = "resource2", onClose = throwing("resource2"))
+            shouldThrowUnit<SyntheticException> {
+                closingInOrder(resource1, resource2).close()
+            }
+                .shouldHaveMessage("resource1")
+                .should {
+                    it.suppressedExceptions.shouldHaveSize(1)[0]
+                        .shouldBeInstanceOf<SyntheticException>().shouldHaveMessage("resource2")
+                }
         }
     }
-}
 
-private fun AutoCloseable?.closeFinally(cause: Throwable?): Unit = when {
-    this == null -> {}
-    cause == null -> close()
-    else -> try {
-        close()
-    } catch (e: Throwable) {
-        cause.addSuppressed(e)
-    }
-}
+    "newDependent" - {
+        "for two resources" {
+            val closed = mutableListOf<String>()
+            SampleResource(name = "inner", onClose = {
+                closed.shouldContainExactly("outer")
+                closed.add("inner")
+            })
+                .newDependent { inner ->
+                    inner.name shouldBe "inner"
+                    SampleResource(name = "outer", dependency = inner, onClose = {
+                        closed.shouldBeEmpty()
+                        closed.add("outer")
+                    })
+                }
+                .use { outer ->
+                    outer.name shouldBe "outer"
+                    closed.shouldBeEmpty()
+                }
 
-@Throws(java.lang.Exception::class)
-fun <R, A : java.lang.AutoCloseable?, B : java.lang.AutoCloseable?> jUsing(
-    a: A?,
-    b: B?,
-    block: Function2<A?, B?, R?>
-): R? {
-    a.use {
-        b.use {
-            return block.invoke(a, b)
+            closed.shouldContainExactly("outer", "inner")
+        }
+
+        "for a longer chain of resources" {
+            val closed = mutableListOf<String>()
+            SampleResource(name = "innermost", onClose = { closed.add("innermost") })
+                .newDependent { innermost ->
+                    SampleResource(name = "wrapper1", dependency = innermost, onClose = { closed.add("wrapper1") })
+                }
+                .newDependent { wrapper1 ->
+                    SampleResource(name = "wrapper2", dependency = wrapper1, onClose = { closed.add("wrapper2") })
+                }
+                .newDependent { wrapper2 ->
+                    SampleResource(name = "outermost", dependency = wrapper2, onClose = { closed.add("outermost") })
+                }
+                .use { outermost ->
+                    outermost.name shouldBe "outermost"
+                    closed.shouldBeEmpty()
+                }
+
+            closed.shouldContainExactly("outermost", "wrapper2", "wrapper1", "innermost")
         }
     }
+}) {
+    companion object {
+        private fun succeeding() = AutoCloseable {}
+        private fun throwing(message: String) = AutoCloseable { throw SyntheticException(message) }
+    }
+
+    private class SampleResource(val name: String, onClose: AutoCloseable = succeeding()) :
+        AutoCloseable by onClose {
+        constructor(name: String, dependency: AutoCloseable, onClose: AutoCloseable = succeeding()) :
+                this(name = name, onClose = closingInOrder(onClose, dependency))
+    }
+
+    private class SyntheticException(message: String) : RuntimeException(message)
 }

@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.takeOrElse
 /**
  * Colors the hex viewer is either using, or plans to use.
  *
- * To get the default set of colors, see [garden.ephemeral.hex.ui.HexViewerDefaults.colors].
+ * To get the default set of colors, see [HexViewerDefaults.colors].
  */
 @Immutable
 class HexViewerColors(

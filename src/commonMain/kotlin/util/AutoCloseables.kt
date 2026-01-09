@@ -1,36 +1,51 @@
 package garden.ephemeral.hex.util
 
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.InvocationKind
+import kotlin.contracts.contract
+
 /**
- * Helper for chains of resource initialisation where each resource depends on the next.
- *
- * In these situations, you want to automatically close all intermediate resources if something
- * goes wrong, but if you do it unconditionally, the resource you return will have been closed
- * before anyone gets to use it.
- *
- * The implied relationship between the two resources is that when the outer resource is closed,
- * the inner resource is closed along with it. This is not enforced by us yet.
- *
- * @param CI the type of the inner resource.
- * @param CO the type of the outer resource.
- * @param factory a factory which, given the inner resource, creates the outer resource.
- * @return the newly created outer resource.
+ * Creates a closeable which closes the two provided closeables in the specified order.
  */
-fun <CI : AutoCloseable, CO : AutoCloseable> CI.letCloseable(factory: (CI) -> CO): CO {
-    return ClearableAutoCloseable(this).use { clearable ->
-        let(factory).also {
-            clearable.clear()
-        }
+fun closingInOrder(closeable1: AutoCloseable, closeable2: AutoCloseable) = AutoCloseable {
+    closeable2.use {
+        closeable1.close()
     }
 }
 
-private class ClearableAutoCloseable(delegate: AutoCloseable) : AutoCloseable {
-    private var delegate: AutoCloseable? = delegate
-
-    fun clear() {
-        delegate = null
+/**
+ * Begins a block to initialise a new resource which is dependent on the resource it's called on.
+ *
+ * This is a sort of workaround for Kotlin's lack of a try-with-resources pattern.
+ * If the factory fails, the receiver is closed for you automatically.
+ * If the factory succeeds, the new resource is returned, and the caller is still responsible for closing that.
+ *
+ * This only lets you create one resource each time, but you can chain calls.
+ *
+ * The primary limitation is that if your resource depended on _two_ resources,
+ * there would be no way to represent that.
+ *
+ * @receiver the existing resource.
+ * @param factory a factory function which receives the existing resource, using it to create the new resource.
+ * @param C1 the type of the existing resource.
+ * @param C2 the type of the new resource.
+ * @return the new resource.
+ */
+@OptIn(ExperimentalContracts::class)
+fun <C1 : AutoCloseable, C2 : AutoCloseable> C1.newDependent(factory: (C1) -> C2): C2 {
+    contract {
+        callsInPlace(factory, InvocationKind.EXACTLY_ONCE)
     }
 
-    override fun close() {
-        delegate?.close()
+    val dependency = this
+    var shouldCloseDependency = true
+    return AutoCloseable {
+        if (shouldCloseDependency) {
+            dependency.close()
+        }
+    }.use {
+        factory(this).also {
+            shouldCloseDependency = false
+        }
     }
 }

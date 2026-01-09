@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.io
+package garden.ephemeral.hex.io.chunked
 
 import garden.ephemeral.hex.util.ImmutableByteArray
 
@@ -15,7 +15,7 @@ interface ChunkLoader {
      *
      * @return the chunk count.
      */
-    fun getChunkCount(): Int
+    fun getChunkCount(): Long
 
     /**
      * Determines the extent of a chunk.
@@ -24,7 +24,7 @@ interface ChunkLoader {
      *
      * @return the chunk extent.
      */
-    fun getChunkExtent(chunkIndex: Int): Extent
+    fun getChunkExtent(chunkIndex: Long): ChunkExtent
 
     /**
      * Reads a chunk from the file.
@@ -32,6 +32,6 @@ interface ChunkLoader {
      * @param chunkExtent the extent to read.
      * @return a byte string containing those bytes.
      */
-    suspend fun readChunk(chunkExtent: Extent): ImmutableByteArray
+    suspend fun readChunk(chunkExtent: ChunkExtent): ImmutableByteArray
 
 }

@@ -19,9 +19,9 @@ class ChunkCache(private val chunkLoader: ChunkLoader) {
     // We need a SnapshotStateMap so that it works properly in Compose.
     // But that doesn't have any way to track the least recently used chunk,
     // so we end up storing two maps and trying to keep their contents in sync.
-    private val storage = mutableStateMapOf<Int, Chunk.Loaded>()
-    private val lruStorage = object : LinkedHashMap<Int, Int>() {
-        override fun removeEldestEntry(eldest: Map.Entry<Int?, Int?>?): Boolean {
+    private val storage = mutableStateMapOf<Long, Chunk.Loaded>()
+    private val lruStorage = object : LinkedHashMap<Long, Long>() {
+        override fun removeEldestEntry(eldest: Map.Entry<Long?, Long?>?): Boolean {
             if (eldest != null && size > MAX_CACHED_CHUNKS) {
                 storage.remove(eldest.key)
                 return true
@@ -41,7 +41,7 @@ class ChunkCache(private val chunkLoader: ChunkLoader) {
      * @return the chunk. If the chunk has not been loaded yet, this will return a [Chunk.Placeholder],
      *         but it should do so fast enough to be used in UI code.
      */
-    fun getChunk(chunkIndex: Int, coroutineScope: CoroutineScope): Chunk {
+    fun getChunk(chunkIndex: Long, coroutineScope: CoroutineScope): Chunk {
         requireNonNegative(chunkIndex, "chunkIndex")
 
         val cachedChunk = storage[chunkIndex]
@@ -61,7 +61,7 @@ class ChunkCache(private val chunkLoader: ChunkLoader) {
         return cachedChunk ?: Chunk.Placeholder(extent = chunkLoader.getChunkExtent(chunkIndex))
     }
 
-    private suspend fun preload(chunkIndex: Int) {
+    private suspend fun preload(chunkIndex: Long) {
         if (!storage.contains(chunkIndex)) {
             val extent = chunkLoader.getChunkExtent(chunkIndex)
             storage.getOrPut(chunkIndex) {

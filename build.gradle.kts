@@ -34,6 +34,7 @@ kotlin {
                 implementation(compose.components.resources)
                 implementation(compose.material3)
                 implementation(compose.material3AdaptiveNavigationSuite)
+                implementation(compose.materialIconsExtended)
             }
         }
         commonTest {
@@ -66,6 +67,9 @@ compose.desktop {
     }
 }
 
+tasks.withType<JavaExec>().configureEach {
+    systemProperty("compose.application.configure.swing.globals", "true")
+}
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     testLogging {

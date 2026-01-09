@@ -1,0 +1,21 @@
+<resources>
+    <string name="decoded_text">Decoded text</string>
+
+    <string name="menu_file">&amp;File</string>
+    <string name="menu_item_new">&amp;New...</string>
+    <string name="menu_item_new_shortcut">Ctrl+N</string>
+    <string name="menu_item_open">&amp;Open...</string>
+    <string name="menu_item_open_shortcut">Ctrl+O</string>
+    <string name="menu_item_save">&amp;Save</string>
+    <string name="menu_item_save_shortcut">Ctrl+S</string>
+    <string name="menu_item_save_as">Save &amp;As...</string>
+    <string name="menu_item_save_as_shortcut">Ctrl+Shift+S</string>
+    <string name="menu_item_exit">E&amp;xit</string>
+
+    <string name="menu_edit">&amp;Edit</string>
+
+    <string name="menu_help">&amp;Help</string>
+    <string name="menu_item_about">&amp;About</string>
+
+    <string name="about_short">About</string>
+</resources>

@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.ui.undecorated
+package garden.ephemeral.hex.prototype.undecorated
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,8 +48,8 @@ import garden.ephemeral.hex.Branding
 import garden.ephemeral.hex.generated.resources.Res
 import garden.ephemeral.hex.generated.resources.app_icon
 import garden.ephemeral.hex.ui.AppState
-import garden.ephemeral.hex.ui.undecorated.MainWindowDefaults.AppIconPadding
-import garden.ephemeral.hex.ui.undecorated.MainWindowDefaults.AppIconSize
+import garden.ephemeral.hex.prototype.undecorated.MainWindowDefaults.AppIconPadding
+import garden.ephemeral.hex.prototype.undecorated.MainWindowDefaults.AppIconSize
 import org.jetbrains.compose.resources.painterResource
 import java.awt.Image
 import java.awt.image.BufferedImage

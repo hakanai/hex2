@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.ui
+package garden.ephemeral.hex.ui.hex
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle

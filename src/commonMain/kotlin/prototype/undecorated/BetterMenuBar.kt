@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.ui.undecorated
+package garden.ephemeral.hex.prototype.undecorated
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

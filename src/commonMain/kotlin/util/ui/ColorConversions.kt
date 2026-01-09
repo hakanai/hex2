@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.ui
+package garden.ephemeral.hex.util.ui
 
 import androidx.compose.ui.graphics.Color
 import kotlin.math.atan2
@@ -117,14 +117,14 @@ private fun getCs(lab: Oklab): Cs {
     val k = cMax / min(l * stMax.a, (1.0f - l) * stMax.b)
 
     var cMid = 0.0f
-    {
+    run {
         val cA = l * sMid
         val cB = (1 - l) * tMid
         cMid = 0.9f * k * sqrt(sqrt(1.0f / (1.0f / (cA * cA * cA * cA) + 1.0f / (cB * cB * cB * cB))))
     }
 
     var c0 = 0.0f
-    {
+    run {
         val cA = l * 0.4f
         val cB = (1.0f - l) * 0.8f
         c0 = sqrt(1.0f / (1.0f / (cA * cA) + 1.0f / (cB * cB)))
@@ -236,7 +236,7 @@ private fun findGamutIntersection(
         t = (cuspC * (l0 - 1)) / (c1 * (cuspL - 1) + cuspC * (l0 - l1))
 
         // Then one-step Halley's method
-        {
+        run {
             val dL = l1 - l0
             val dC = c1
 
@@ -249,7 +249,7 @@ private fun findGamutIntersection(
             val shortDt = dL + dC * kShort
 
             // If higher accuracy is required, 2 or 3 iterations of the following block can be used:
-            {
+            run {
                 val l = l0 * (1.0f - t) + t * l1
                 val c = t * c1
 
@@ -326,34 +326,34 @@ private fun computeMaxSaturation(a: Float, b: Float): Float {
 
     if (-1.88170328 * a - 0.80936493 * b > 1) {
         // Red component
-        k0 = +1.1908628f
-        k1 = +1.7657673f
-        k2 = +0.5966264f
-        k3 = +0.755152f
-        k4 = +0.5677124f
-        wl = +4.0767417f
+        k0 = 1.1908628f
+        k1 = 1.7657673f
+        k2 = 0.5966264f
+        k3 = 0.755152f
+        k4 = 0.5677124f
+        wl = 4.0767417f
         wm = -3.3077116f
-        ws = +0.23096994f
+        ws = 0.23096994f
     } else if (1.81444104 * a - 1.19445276 * b > 1) {
         // Green component
-        k0 = +0.73956513f
+        k0 = 0.73956513f
         k1 = -0.45954403f
-        k2 = +0.08285427f
-        k3 = +0.1254107f
-        k4 = +0.14503203f
+        k2 = 0.08285427f
+        k3 = 0.1254107f
+        k4 = 0.14503203f
         wl = -1.268438f
-        wm = +2.6097574f
+        wm = 2.6097574f
         ws = -0.34131938f
     } else {
         // Blue component
-        k0 = +1.3573365f
+        k0 = 1.3573365f
         k1 = -0.00915799f
         k2 = -1.1513021f
         k3 = -0.50559604f
-        k4 = +0.00692167f
+        k4 = 0.00692167f
         wl = -0.0041960864f
         wm = -0.7034186f
-        ws = +1.7076147f
+        ws = 1.7076147f
     }
 
     // Approximate max saturation using a polynomial:
@@ -367,7 +367,7 @@ private fun computeMaxSaturation(a: Float, b: Float): Float {
     val kMedium = -0.105561346f * a - 0.06385417f * b
     val kShort = -0.08948418f * a - 1.2914855f * b
 
-    {
+    run {
         val long = 1 + saturation * kLong
         val medium = 1 + saturation * kMedium
         val short = 1 + saturation * kShort
@@ -388,7 +388,7 @@ private fun computeMaxSaturation(a: Float, b: Float): Float {
         val f1 = wl * longDs + wm * mediumDs + ws * shortDs
         val f2 = wl * longDs2 + wm * mediumDs2 + ws * shortDs2
 
-        saturation = saturation - (f * f1) / (f1 * f1 - 0.5f * f * f2)
+        saturation -= (f * f1) / (f1 * f1 - 0.5f * f * f2)
     }
 
     return saturation

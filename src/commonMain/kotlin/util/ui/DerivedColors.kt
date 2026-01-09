@@ -1,9 +1,6 @@
-package garden.ephemeral.hex.ui
+package garden.ephemeral.hex.util.ui
 
 import androidx.compose.ui.graphics.Color
-import garden.ephemeral.hex.util.ui.Okhsl
-import garden.ephemeral.hex.util.ui.toColor
-import garden.ephemeral.hex.util.ui.toOkhsl
 
 internal fun derivedColor(
     baseColor: Color,

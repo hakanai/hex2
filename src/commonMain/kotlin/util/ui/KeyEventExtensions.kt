@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.util
+package garden.ephemeral.hex.util.ui
 
 import androidx.compose.ui.input.key.KeyEvent
 import java.awt.Toolkit

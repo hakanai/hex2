@@ -1,24 +1,22 @@
 [versions]
-kotlin = "2.0.21"
-compose = "1.8.2"
-icu = "76.1"
-emoji-data = "2.0"
-kotest = "5.9.1"
-lucene = "10.0.0"
+compose = "1.9.1"
+jna = "5.18.1"
+kotest = "6.0.4"
+kotlin = "2.2.21"
+ksp = "2.3.0"
 
 [libraries]
-icu4j = {module = "com.ibm.icu:icu4j", version.ref = "icu"}
-emoji-data = {module = "com.maximebertheau:emoji-data-java", version.ref = "emoji-data"}
-kotlin-test = {module = "org.jetbrains.kotlin:kotlin-test"}
-kotest-runner-junit5 = {module = "io.kotest:kotest-runner-junit5", version.ref = "kotest"}
+jna = {module = "net.java.dev.jna:jna", version.ref = "jna"}
+jna-platform = {module = "net.java.dev.jna:jna-platform", version.ref = "jna"}
 kotest-assertions-core = {module = "io.kotest:kotest-assertions-core", version.ref = "kotest"}
+kotest-framework-engine = {module = "io.kotest:kotest-framework-engine", version.ref = "kotest"}
 kotest-framework-datatest = {module = "io.kotest:kotest-framework-datatest", version.ref = "kotest"}
+kotest-runner-junit5 = {module = "io.kotest:kotest-runner-junit5", version.ref = "kotest"}
 kotest-property = {module = "io.kotest:kotest-property", version.ref = "kotest"}
-lucene-analysis-common = {module = "org.apache.lucene:lucene-analysis-common", version.ref = "lucene"}
-lucene-core = {module = "org.apache.lucene:lucene-core", version.ref = "lucene"}
-lucene-queryparser = {module = "org.apache.lucene:lucene-queryparser", version.ref = "lucene"}
 
 [plugins]
 kotlin-multiplatform = {id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin"}
 compose = {id = "org.jetbrains.compose", version.ref = "compose"}
 compose-compiler = {id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin"}
+kotest = {id = "io.kotest", version.ref = "kotest"}
+ksp = {id = "com.google.devtools.ksp", version.ref = "ksp"}

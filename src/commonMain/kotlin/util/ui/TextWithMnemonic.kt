@@ -1,4 +1,4 @@
-package garden.ephemeral.hex.ui.menu
+package garden.ephemeral.hex.util.ui
 
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.StringResource

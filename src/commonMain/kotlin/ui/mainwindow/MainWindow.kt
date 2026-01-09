@@ -22,12 +22,16 @@ fun MainWindow(state: MainWindowState?, appState: AppState, onClose: () -> Unit)
         onCloseRequest = onClose,
         title = Branding.AppName,
         icon = painterResource(Res.drawable.app_icon),
+        onKeyEvent = { event ->
+            false
+        }
     ) {
         MainMenuBar(appState)
 
-        // TODO: A proper placeholder for when nothing is open? Or just go straight to multi-window support?
         if (state != null) {
             MainWindowContent(state)
+        } else {
+            NoContentPlaceholder()
         }
     }
 }
@@ -54,3 +58,9 @@ private fun MainWindowContent(state: MainWindowState) {
     }
 }
 
+@Composable
+private fun NoContentPlaceholder() {
+    Surface(modifier = Modifier.fillMaxSize()) {
+        // TODO: Content, or make a separate window for when nothing is open?
+    }
+}

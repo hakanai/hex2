@@ -11,7 +11,7 @@ import java.nio.CharBuffer
  * @receiver the sequence containing the string fragments.
  * @return the reader.
  */
-fun Sequence<String>.joinAsReader(): Reader {
+fun Sequence<String>.joinToReader(): Reader {
     val fragmentIterator = iterator()
     return object : Reader() {
         private var currentFragment: String = ""

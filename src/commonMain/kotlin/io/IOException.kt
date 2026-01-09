@@ -1,4 +1,3 @@
 package garden.ephemeral.hex.io
 
-interface IOException {
-}
+expect class IOException : Exception

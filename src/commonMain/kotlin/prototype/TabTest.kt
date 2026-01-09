@@ -1,12 +1,13 @@
-package garden.ephemeral.hex
+package garden.ephemeral.hex.prototype
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.Tab
-import androidx.compose.material.TabRow
-import androidx.compose.material.TabRowDefaults
-import androidx.compose.material.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -15,59 +16,80 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import garden.ephemeral.hex.Branding
 import garden.ephemeral.hex.generated.resources.Res
 import garden.ephemeral.hex.generated.resources.app_icon
 import garden.ephemeral.hex.ui.AppState
 import garden.ephemeral.hex.ui.mainwindow.MainMenuBar
-import garden.ephemeral.hex.ui.mainwindow.MainWindowState
 import org.jetbrains.compose.resources.painterResource
 
 fun main() = application {
+    val appState = remember { AppState() }
     MaterialTheme(colorScheme = darkColorScheme()) {
-        MainWindowMockup(state = mainWindowState, appState = appState, onClose = ::exitApplication)
-
+        MainWindowMockup(appState = appState, onClose = ::exitApplication)
     }
 }
 
 @Composable
-fun MainWindowMockup(state: MainWindowState?, appState: AppState, onClose: () -> Unit) {
+private fun MainWindowMockup(appState: AppState, onClose: () -> Unit) {
     Window(
         onCloseRequest = onClose,
         title = Branding.AppName,
         icon = painterResource(Res.drawable.app_icon),
         onKeyEvent = { event ->
-            println("MainWindow's onKeyEvent: $event")
             false
         }
     ) {
         MainMenuBar(appState)
 
-        val tabs = listOf("One.hex", "Two.hex", "Three.hex", "Four.hex", "Five.hex")
+        val tabs = listOf(
+            TabModel(title = "One.hex"),
+            TabModel(title = "Two.hex"),
+            TabModel(title = "Three.hex"),
+            TabModel(title = "Four.hex"),
+            TabModel(title = "Five.hex"),
+        )
         var selectedTabIndex by remember { mutableIntStateOf(0) }
 
-        TabRow(
-            selectedTabIndex = selectedTabIndex,
-            indicator = { tabPositions ->
-                TabRowDefaults.Indicator(
-                    modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                )
-            }
-        ) { // this is FrameWindowScope
-            tabs.forEachIndexed { tabIndex, tabTitle ->
-                Tab(
-                    selected = tabIndex == selectedTabIndex,
-                    onClick = { selectedTabIndex = tabIndex },
-                    text = {
-                        Text(text = tabTitle)
+        Surface {
+            Column(modifier = Modifier.fillMaxHeight()) {
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = selectedTabIndex,
+                ) {
+                    tabs.forEachIndexed { tabIndex, tabModel ->
+                        Tab(
+                            selected = tabIndex == selectedTabIndex,
+                            onClick = { selectedTabIndex = tabIndex },
+                            text = {
+                                Text(text = tabModel.title)
+                            }
+                        )
                     }
-                )
-            }
-        }
+                }
 
-        Surface(modifier = Modifier.fillMaxSize()) {
-            // No content
+                Box(modifier = Modifier.padding(16.dp)) {
+                    if (tabs.isNotEmpty()) {
+                        TabContent(tab = tabs[selectedTabIndex.coerceIn(tabs.indices)])
+                    } else {
+                        NoTabsContent()
+                    }
+                }
+            }
         }
     }
 }
+
+@Composable
+private fun TabContent(tab: TabModel) {
+    Text(text = "Content of ${tab.title}")
+}
+
+@Composable
+private fun NoTabsContent() {
+    Text(text = "No tabs to show")
+}
+
+data class TabModel(val title: String)
