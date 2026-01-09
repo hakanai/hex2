@@ -21,3 +21,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "hex-viewer"
+include(":lib")
+include(":app")
