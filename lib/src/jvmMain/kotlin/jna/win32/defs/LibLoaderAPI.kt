@@ -1,0 +1,19 @@
+package garden.ephemeral.hex.jna.win32.defs
+
+//region Flags for LoadLibraryEx
+
+inline val DONT_RESOLVE_DLL_REFERENCES         get() = DWORD(0x00000001U)
+inline val LOAD_LIBRARY_AS_DATAFILE            get() = DWORD(0x00000002U)
+// reserved for internal LOAD_PACKAGED_LIBRARY: 0x00000004
+inline val LOAD_WITH_ALTERED_SEARCH_PATH       get() = DWORD(0x00000008U)
+inline val LOAD_IGNORE_CODE_AUTHZ_LEVEL        get() = DWORD(0x00000010U)
+inline val LOAD_LIBRARY_AS_IMAGE_RESOURCE      get() = DWORD(0x00000020U)
+inline val LOAD_LIBRARY_AS_DATAFILE_EXCLUSIVE  get() = DWORD(0x00000040U)
+inline val LOAD_LIBRARY_REQUIRE_SIGNED_TARGET  get() = DWORD(0x00000080U)
+inline val LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR    get() = DWORD(0x00000100U)
+inline val LOAD_LIBRARY_SEARCH_APPLICATION_DIR get() = DWORD(0x00000200U)
+inline val LOAD_LIBRARY_SEARCH_USER_DIRS       get() = DWORD(0x00000400U)
+inline val LOAD_LIBRARY_SEARCH_SYSTEM32        get() = DWORD(0x00000800U)
+inline val LOAD_LIBRARY_SEARCH_DEFAULT_DIRS    get() = DWORD(0x00001000U)
+
+//endregion
