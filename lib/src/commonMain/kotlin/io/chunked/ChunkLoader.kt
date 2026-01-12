@@ -9,29 +9,18 @@ import garden.ephemeral.hex.util.ImmutableByteArray
  */
 interface ChunkLoader {
     /**
-     * Gets a count of the chunks in the file.
+     * A count of the chunks in the file.
      *
      * If the file has not been loaded yet, it will be treated as a zero-size file.
-     *
-     * @return the chunk count.
      */
-    fun getChunkCount(): Long
-
-    /**
-     * Determines the extent of a chunk.
-     *
-     * If the file has not been loaded yet, it will be treated as a zero-size file.
-     *
-     * @return the chunk extent.
-     */
-    fun getChunkExtent(chunkIndex: Long): ChunkExtent
+    val chunkCount: Long
 
     /**
      * Reads a chunk from the file.
      *
-     * @param chunkExtent the extent to read.
-     * @return a byte string containing those bytes.
+     * @param chunkIndex the chunk index to read.
+     * @return an immutable byte array containing those bytes.
      */
-    suspend fun readChunk(chunkExtent: ChunkExtent): ImmutableByteArray
+    suspend fun readChunk(chunkIndex: Long): ImmutableByteArray
 
 }

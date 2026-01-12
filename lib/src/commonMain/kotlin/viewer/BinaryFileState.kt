@@ -8,7 +8,6 @@ import garden.ephemeral.hex.io.IOException
 import garden.ephemeral.hex.io.Path
 import garden.ephemeral.hex.io.chunked.Chunk
 import garden.ephemeral.hex.io.chunked.ChunkCache
-import garden.ephemeral.hex.io.chunked.ChunkExtent
 import garden.ephemeral.hex.io.chunked.ChunkLoader
 import garden.ephemeral.hex.io.mapped.CloseableMappedFile
 import garden.ephemeral.hex.io.mapped.MappableFileSystem
@@ -16,28 +15,34 @@ import garden.ephemeral.hex.io.mapped.MappedFile
 import garden.ephemeral.hex.util.ImmutableByteArray
 import garden.ephemeral.hex.util.newDependent
 import garden.ephemeral.hex.util.requireNonNegative
+import garden.ephemeral.hex.viewer.BinaryFileState.Closed
+import garden.ephemeral.hex.viewer.BinaryFileState.OpenFailed
+import garden.ephemeral.hex.viewer.BinaryFileState.OpenState
+import garden.ephemeral.hex.viewer.BinaryFileState.Opened
+import garden.ephemeral.hex.viewer.BinaryFileState.Opening
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * State class holding the state of the binary file in the viewer.
- *
- * @property filePath the path to the file.
- * @property fileSystem the file system the file is on.
+ * Holds the state around the currently-viewed file.
  */
-class BinaryFileState(
-    val filePath: Path,
-    val fileSystem: MappableFileSystem,
-) : AutoCloseable {
+interface BinaryFileState : AutoCloseable {
+    /**
+     * The path to the file.
+     */
+    val filePath: Path
+
+    /**
+     * The file system the file is on.
+     */
+    val fileSystem: MappableFileSystem
+
     /**
      * The current state of the file handle.
      */
-    var openState by mutableStateOf(Closed as OpenState)
-        private set
-
-    private val openStateLock = Any()
+    val openState: OpenState
 
     /**
      * The size of the file.
@@ -48,8 +53,7 @@ class BinaryFileState(
      * but how do we determine that?
      * The file being mutated by someone else is a hard problem in general.
      */
-    var fileSize by mutableLongStateOf(0L)
-        private set
+    val fileSize: Long
 
     /**
      * The size of a single chunk in the file, in bytes.
@@ -61,15 +65,19 @@ class BinaryFileState(
      *
      * However, chunking the file is still a good idea for performance reasons.
      */
-    val chunkSize = 8192L
+    val chunkSize: Long
 
     /**
      * The number of chunks in the file. Derived from [fileSize] and [chunkSize].
      */
-    var chunkCount by mutableLongStateOf(0L)
-        private set
+    val chunkCount: Long
 
-    private var chunkCache by mutableStateOf(ChunkCache(ChunkLoaderImpl()))
+    /**
+     * Uses the provided coroutine scope to launch a new coroutine to open the file.
+     *
+     * @param coroutineScope a coroutine scope used to launch background tasks.
+     */
+    fun open(coroutineScope: CoroutineScope)
 
     /**
      * Gets a chunk from the cache.
@@ -80,86 +88,7 @@ class BinaryFileState(
      * @param chunkIndex the index of the chunk to get.
      * @param coroutineScope a coroutine scope used to launch background tasks.
      */
-    fun getChunk(chunkIndex: Long, coroutineScope: CoroutineScope): Chunk {
-        return chunkCache.getChunk(chunkIndex, coroutineScope)
-    }
-
-    /**
-     * Uses the provided coroutine scope to launch a new coroutine to open the file.
-     *
-     * @param coroutineScope a coroutine scope used to launch background tasks.
-     */
-    fun open(coroutineScope: CoroutineScope) {
-        coroutineScope.launch {
-            ensureOpened()
-        }
-    }
-
-    private suspend fun ensureOpened(): Opened {
-        //TODO: Hopefully double-checked locking is safe to use with mutable states!
-        //      This is the only access to `openState` outside of a `openStateLock` guard.
-        (openState as? Opened)?.let { return it }
-        while (true) {
-            (openState as? Opened)?.let { return it }
-
-            openState = Opening
-
-            try {
-                openState = fileSystem.mapReadOnly(filePath)
-                    .newDependent { newMappedFile ->
-                        Opened(closeableMappedFile = newMappedFile).also {
-                            onFileSizeChanged(newMappedFile.byteSize())
-                        }
-                    }
-            } catch (e: IOException) {
-                openState = OpenFailed(error = e)
-            }
-
-            // TODO: This should have some kind of exponential backoff,
-            //       and the user should be aware of the remaining time.
-            delay(10.seconds)
-        }
-    }
-
-    private fun onFileSizeChanged(newFileSize: Long) {
-        fileSize = newFileSize
-        chunkCount = (fileSize + chunkSize - 1) / chunkSize
-        chunkCache = ChunkCache(ChunkLoaderImpl())
-    }
-
-    override fun close() {
-        synchronized(openStateLock) {
-            val openedState = openState as? Opened
-            if (openedState != null) {
-                openedState.close()
-                openState = Closed
-            }
-        }
-    }
-
-    private inner class ChunkLoaderImpl : ChunkLoader {
-        override fun getChunkCount(): Long {
-            return chunkCount
-        }
-
-        override fun getChunkExtent(chunkIndex: Long): ChunkExtent {
-            requireNonNegative(chunkIndex, "chunkIndex")
-            val chunkOffset = chunkIndex * chunkSize
-            val chunkSize = if (chunkIndex < chunkCount - 1) {
-                chunkSize
-            } else {
-                chunkSize.coerceAtMost(fileSize - chunkOffset)
-            }
-            return ChunkExtent(offset = chunkOffset, size = chunkSize)
-        }
-
-        override suspend fun readChunk(chunkExtent: ChunkExtent): ImmutableByteArray {
-            val mappedFile = ensureOpened().mappedFile
-            return mappedFile
-                .slice(offset = chunkExtent.offset, byteSize = chunkExtent.size)
-                .copyToImmutableByteArray()
-        }
-    }
+    fun getChunk(chunkIndex: Long, coroutineScope: CoroutineScope): Chunk
 
     /**
      * Possible states for the mapped file.
@@ -197,3 +126,106 @@ class BinaryFileState(
     data class OpenFailed(val error: Exception) : OpenState
 
 }
+
+private class BinaryFileStateImpl(
+    override val filePath: Path,
+    override val fileSystem: MappableFileSystem,
+) : BinaryFileState, ChunkLoader {
+    override var openState by mutableStateOf<OpenState>(Closed)
+        private set
+
+    private val openStateLock = Any()
+
+    override var fileSize by mutableLongStateOf(0)
+        private set
+
+    override val chunkSize: Long = 8 * 1024
+
+    override var chunkCount by mutableLongStateOf(0)
+        private set
+
+    private var chunkCache = ChunkCache(chunkLoader = this)
+
+    private fun onFileSizeChanged(newFileSize: Long) {
+        fileSize = newFileSize
+        chunkCount = (fileSize + chunkSize - 1) / chunkSize
+
+        // XXX: Ideally, we would also like this to trigger when the file is modified in any way,
+        // but getting that information reliably is not easy.
+        chunkCache.invalidateAll()
+    }
+
+    override fun getChunk(chunkIndex: Long, coroutineScope: CoroutineScope): Chunk {
+        return chunkCache.getChunk(chunkIndex, coroutineScope)
+    }
+
+    private suspend fun ensureOpened(): Opened {
+        //TODO: Hopefully double-checked locking is safe to use with mutable states!
+        //      This is the only access to `openState` outside of a `openStateLock` guard.
+        (openState as? Opened)?.let { return it }
+        while (true) {
+            synchronized(openStateLock) {
+                (openState as? Opened)?.let { return it }
+
+                openState = Opening
+
+                openState = try {
+                    fileSystem.mapReadOnly(filePath)
+                        .newDependent { newMappedFile ->
+                            Opened(closeableMappedFile = newMappedFile).also {
+                                onFileSizeChanged(newMappedFile.byteSize())
+                            }
+                        }
+                } catch (e: IOException) {
+                    OpenFailed(error = e)
+                }
+            }
+
+            // TODO: This should have some kind of exponential backoff,
+            //       and the user should be aware of the remaining time.
+            delay(10.seconds)
+        }
+    }
+
+    override fun open(coroutineScope: CoroutineScope) {
+        coroutineScope.launch {
+            ensureOpened()
+        }
+    }
+
+    override suspend fun readChunk(chunkIndex: Long): ImmutableByteArray {
+        requireNonNegative(chunkIndex, "chunkIndex")
+
+        val offset = chunkIndex * chunkSize
+        val byteSize = if (chunkIndex < chunkCount - 1) {
+            chunkSize
+        } else {
+            chunkSize.coerceAtMost(fileSize - offset)
+        }
+
+        val mappedFile = ensureOpened().mappedFile
+        return mappedFile
+            .slice(offset = offset, byteSize = byteSize)
+            .copyToImmutableByteArray()
+    }
+
+    override fun close() {
+        synchronized(openStateLock) {
+            val openedState = openState as? Opened
+            if (openedState != null) {
+                openedState.close()
+                openState = Closed
+            }
+        }
+    }
+}
+
+/**
+ * Creates an instance of [BinaryFileState] backed by Compose mutable state.
+ *
+ * @param filePath the path to the file.
+ * @param fileSystem the file system the file is on.
+ * @return the hex viewer file state.
+ */
+fun createHexViewerFileState(filePath: Path, fileSystem: MappableFileSystem): BinaryFileState =
+    BinaryFileStateImpl(filePath, fileSystem)

@@ -53,23 +53,30 @@ class ChunkCache(private val chunkLoader: ChunkLoader) {
             if (chunkIndex > 0) {
                 preload(chunkIndex - 1)
             }
-            if (chunkIndex < chunkLoader.getChunkCount() - 1) {
+            if (chunkIndex < chunkLoader.chunkCount - 1) {
                 preload(chunkIndex + 1)
             }
         }
 
-        return cachedChunk ?: Chunk.Placeholder(extent = chunkLoader.getChunkExtent(chunkIndex))
+        return cachedChunk ?: Chunk.Placeholder
     }
 
     private suspend fun preload(chunkIndex: Long) {
         if (!storage.contains(chunkIndex)) {
-            val extent = chunkLoader.getChunkExtent(chunkIndex)
             storage.getOrPut(chunkIndex) {
-                val data = chunkLoader.readChunk(extent)
-                Chunk.Loaded(extent = extent, data = data)
+                val data = chunkLoader.readChunk(chunkIndex)
+                Chunk.Loaded(data = data)
             }
         }
 
         lruStorage[chunkIndex] = chunkIndex
+    }
+
+    /**
+     * Invalidates all entries in the cache.
+     */
+    fun invalidateAll() {
+        storage.clear()
+        lruStorage.clear()
     }
 }
