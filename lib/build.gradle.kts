@@ -23,24 +23,35 @@ kotlin {
     }
 
     jvm()
+
     jvmToolchain {
         languageVersion = JavaLanguageVersion.of(25)
+        @Suppress("UnstableApiUsage")
+        vendor = JvmVendorSpec.JETBRAINS
     }
 
     sourceSets {
         commonMain {
             dependencies {
-                implementation(compose.desktop.common) // <- different from app, still wrong
+                implementation(compose.foundation)
+                implementation(compose.ui)
                 implementation(compose.components.resources)
                 implementation(compose.material3)
                 implementation(compose.material3AdaptiveNavigationSuite)
                 implementation(compose.materialIconsExtended)
+                implementation(libs.kotlin.reflect)
             }
         }
         commonTest {
             dependencies {
                 implementation(libs.kotest.framework.engine)
                 implementation(libs.kotest.assertions.core)
+            }
+        }
+        jvmMain {
+            dependencies {
+                implementation(libs.jna)
+                implementation(libs.jna.platform)
             }
         }
         jvmTest {
@@ -58,6 +69,7 @@ compose.resources {
 tasks.withType<JavaExec>().configureEach {
     systemProperty("compose.application.configure.swing.globals", "true")
 }
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     testLogging {

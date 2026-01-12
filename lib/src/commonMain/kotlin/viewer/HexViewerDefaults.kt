@@ -79,10 +79,10 @@ object HexViewerDefaults {
 
         // Our original default font used to be 12 pt monospaced, but times change.
         // In Swing, we defaulted to `TextArea.font`. Where are text areas in Compose?
-        defaultFontFamily: FontFamily = FontFamily.Companion.Monospace,
+        defaultFontFamily: FontFamily = FontFamily.Monospace,
         defaultFontSize: TextUnit = 16.sp,
 
-        default: TextStyle = TextStyle.Companion.Default.copy(
+        default: TextStyle = TextStyle.Default.copy(
             color = colors.contentColor,
             fontFamily = defaultFontFamily,
             fontSize = defaultFontSize,

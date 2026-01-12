@@ -36,6 +36,9 @@ class MainWindowStateSpec : FreeSpec({
 //            timeReadingFile(chunkSize = chunkSize)
 //        }
 //    }
-    TODO()
+
+    "it should have some tests" {
+        TODO()
+    }
 
 })

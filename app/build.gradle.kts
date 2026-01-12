@@ -23,25 +23,38 @@ kotlin {
     }
 
     jvm()
+
     jvmToolchain {
         languageVersion = JavaLanguageVersion.of(25)
+        @Suppress("UnstableApiUsage")
+        vendor = JvmVendorSpec.JETBRAINS
     }
 
     sourceSets {
         commonMain {
             dependencies {
-                implementation(project(":lib"))
-                implementation(compose.desktop.currentOs)
+                implementation(projects.lib)
+                implementation(compose.foundation)
+                implementation(compose.ui)
                 implementation(compose.components.resources)
                 implementation(compose.material3)
                 implementation(compose.material3AdaptiveNavigationSuite)
                 implementation(compose.materialIconsExtended)
+                implementation(libs.jna)
             }
         }
         commonTest {
             dependencies {
+                // implementation(compose.uiTest)
                 implementation(libs.kotest.framework.engine)
                 implementation(libs.kotest.assertions.core)
+            }
+        }
+        jvmMain {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.jewel.int.ui.standalone)
+                implementation(libs.jewel.int.ui.decorated.window)
             }
         }
         jvmTest {

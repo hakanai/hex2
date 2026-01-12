@@ -1,8 +1,7 @@
 package garden.ephemeral.hex.ui.mainwindow
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.window.FrameWindowScope
-import androidx.compose.ui.window.MenuBar
+import androidx.compose.ui.Modifier
 import garden.ephemeral.hex.generated.resources.Res
 import garden.ephemeral.hex.generated.resources.menu_edit
 import garden.ephemeral.hex.generated.resources.menu_file
@@ -16,28 +15,33 @@ import garden.ephemeral.hex.ui.actions.Save
 import garden.ephemeral.hex.ui.actions.SaveAs
 import garden.ephemeral.hex.ui.actions.createFileActions
 import garden.ephemeral.hex.ui.actions.createHelpActions
-import garden.ephemeral.hex.util.ui.Item
-import garden.ephemeral.hex.util.ui.Menu
+import garden.ephemeral.hex.ui.titlebar.JewelMenuBar
 
 @Composable
-fun FrameWindowScope.MainMenuBar(state: AppState) {
+fun MainMenuBar(
+    state: AppState,
+    mnemonicsVisible: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     val fileActions = createFileActions(state)
     val helpActions = createHelpActions(state)
 
-    MenuBar {
+    // It's less than ideal that one level of this DSL is Composable
+    // and the next level is not.
+    JewelMenuBar(mnemonicsVisible = mnemonicsVisible, modifier = modifier) {
         Menu(textWithMnemonic = Res.string.menu_file) {
-            Item(action = fileActions[New])
-            Item(action = fileActions[Open])
-            Item(action = fileActions[Save])
-            Item(action = fileActions[SaveAs])
-            Separator()
-            Item(action = fileActions[Exit])
+            item(action = fileActions[New])
+            item(action = fileActions[Open])
+            item(action = fileActions[Save])
+            item(action = fileActions[SaveAs])
+            separator()
+            item(action = fileActions[Exit])
         }
         Menu(textWithMnemonic = Res.string.menu_edit) {
             // TODO: What do we need?
         }
         Menu(textWithMnemonic = Res.string.menu_help) {
-            Item(action = helpActions[About])
+            item(action = helpActions[About])
         }
     }
 }

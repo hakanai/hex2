@@ -33,6 +33,8 @@ fun BoxScope.ErrorOverlay(error: Throwable) {
             Text(
                 text = error.message ?: "",
             )
+            // TODO: Some way to conditionally show the stack trace
+            // Text(text = error.stackTraceToString())
         }
     }
 }

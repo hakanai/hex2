@@ -1,22 +1,26 @@
 [versions]
 compose = "1.9.1"
+jewel = "0.33.0-253.29795"
 jna = "5.18.1"
 kotest = "6.0.4"
-kotlin = "2.2.21"
+kotlin = "2.3.0"
 ksp = "2.3.0"
 
 [libraries]
-jna = {module = "net.java.dev.jna:jna", version.ref = "jna"}
-jna-platform = {module = "net.java.dev.jna:jna-platform", version.ref = "jna"}
-kotest-assertions-core = {module = "io.kotest:kotest-assertions-core", version.ref = "kotest"}
-kotest-framework-engine = {module = "io.kotest:kotest-framework-engine", version.ref = "kotest"}
-kotest-framework-datatest = {module = "io.kotest:kotest-framework-datatest", version.ref = "kotest"}
-kotest-runner-junit5 = {module = "io.kotest:kotest-runner-junit5", version.ref = "kotest"}
-kotest-property = {module = "io.kotest:kotest-property", version.ref = "kotest"}
+jewel-int-ui-standalone = { module = "org.jetbrains.jewel:jewel-int-ui-standalone", version.ref = "jewel" }
+jewel-int-ui-decorated-window = { module = "org.jetbrains.jewel:jewel-int-ui-decorated-window", version.ref = "jewel" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
+jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
+kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
+kotest-framework-engine = { module = "io.kotest:kotest-framework-engine", version.ref = "kotest" }
+kotest-framework-datatest = { module = "io.kotest:kotest-framework-datatest", version.ref = "kotest" }
+kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
+kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest" }
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 
 [plugins]
-kotlin-multiplatform = {id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin"}
-compose = {id = "org.jetbrains.compose", version.ref = "compose"}
-compose-compiler = {id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin"}
-kotest = {id = "io.kotest", version.ref = "kotest"}
-ksp = {id = "com.google.devtools.ksp", version.ref = "ksp"}
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+compose = { id = "org.jetbrains.compose", version.ref = "compose" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotest = { id = "io.kotest", version.ref = "kotest" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
