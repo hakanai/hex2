@@ -1,16 +1,26 @@
 <resources>
+    <string name="theme_system_default">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
     <string name="menu_file">&amp;File</string>
     <string name="menu_item_new">&amp;New...</string>
-    <string name="menu_item_new_shortcut">Ctrl+N</string>
+    <string name="menu_item_new_keybinding">Ctrl+N</string>
     <string name="menu_item_open">&amp;Open...</string>
-    <string name="menu_item_open_shortcut">Ctrl+O</string>
+    <string name="menu_item_open_keybinding">Ctrl+O</string>
     <string name="menu_item_save">&amp;Save</string>
-    <string name="menu_item_save_shortcut">Ctrl+S</string>
+    <string name="menu_item_save_keybinding">Ctrl+S</string>
     <string name="menu_item_save_as">Save &amp;As...</string>
-    <string name="menu_item_save_as_shortcut">Ctrl+Shift+S</string>
+    <string name="menu_item_save_as_keybinding">Ctrl+Shift+S</string>
     <string name="menu_item_exit">E&amp;xit</string>
 
     <string name="menu_edit">&amp;Edit</string>
+    <string name="menu_edit_copy">&amp;Copy</string>
+    <string name="menu_edit_copy_keybinding">Ctrl+C</string>
+    <string name="menu_edit_select_all">Select &amp;All</string>
+    <string name="menu_edit_select_all_keybinding">Ctrl+A</string>
+    <string name="menu_edit_select_none">Select &amp;None</string>
+    <string name="menu_edit_select_none_keybinding">Ctrl+Shift+A</string>
 
     <string name="menu_help">&amp;Help</string>
     <string name="menu_item_about">&amp;About</string>
