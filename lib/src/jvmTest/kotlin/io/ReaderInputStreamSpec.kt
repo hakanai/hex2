@@ -2,14 +2,11 @@ package garden.ephemeral.hex.io
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
-import io.kotest.core.spec.style.scopes.FreeSpecContainerScope.invoke
-import io.kotest.core.spec.style.scopes.FreeSpecRootScope.invoke
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.shouldBe
 import java.io.InputStream
 import java.nio.charset.Charset
-import kotlin.compareTo
 import kotlin.random.Random
 
 class ReaderInputStreamSpec : FreeSpec({
@@ -57,7 +54,7 @@ class ReaderInputStreamSpec : FreeSpec({
                         break
                     }
                     read shouldBeLessThanOrEqualTo bufferLength
-                    while (read compareTo 0) {
+                    while (read > 0) {
                         offset shouldBeLessThan expected.size
                         buffer[bufferOffset] shouldBe expected[offset]
                         offset++
