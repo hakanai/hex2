@@ -36,7 +36,7 @@ internal fun Color.toOkhsl(): Okhsl {
 
     val (c0, cMid, cMax) = getCs(Oklab(lightness = lightness, a = a1, b = b1))
 
-    var saturation: Float
+    val saturation: Float
     if (c < cMid) {
         val k0 = 0.0f
         val k1 = 0.8f * c0

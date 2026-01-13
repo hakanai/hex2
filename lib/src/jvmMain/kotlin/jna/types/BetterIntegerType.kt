@@ -3,7 +3,6 @@ package garden.ephemeral.hex.jna.types
 import com.sun.jna.FromNativeContext
 import com.sun.jna.IntegerType
 import garden.ephemeral.hex.jna.util.ImmutableException
-import garden.ephemeral.hex.jna.win32.defs.DWORD
 
 /**
  * Alternative subclass to JNA's [IntegerType] with the following improvements:
@@ -67,7 +66,6 @@ abstract class BetterIntegerType<T : BetterIntegerType<T>>(size: Int, value: Lon
     }
 
     final override fun fromNative(nativeValue: Any?, context: FromNativeContext?): Any {
-        val x = DWORD::class.java.constructors[0].parameterTypes
         return converter(nativeValue)
     }
 
