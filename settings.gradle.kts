@@ -22,6 +22,6 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "hex-viewer"
+rootProject.name = "hex2"
 include(":lib")
 include(":app")

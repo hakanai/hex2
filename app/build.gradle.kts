@@ -75,7 +75,7 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "hex-viewer"
+            packageName = "hex2"
             packageVersion = "1.0.0"
         }
     }
