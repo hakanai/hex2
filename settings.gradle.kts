@@ -1,3 +1,5 @@
+rootProject.name = "hex2"
+
 pluginManagement {
     includeBuild(file("build-logic"))
 
@@ -13,13 +15,6 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-toolchainManagement {
-    jvm {
-        javaRepositories.asList.forEach { repo ->
-            println("Toolchain repo: ${repo}")
-        }
-    }
-}
 dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
     repositories {
@@ -31,7 +26,6 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "hex2"
 include(":binary")
 include(":lib")
 include(":app")

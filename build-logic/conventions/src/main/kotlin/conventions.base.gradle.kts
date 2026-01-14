@@ -4,8 +4,9 @@
  * It applies only the Gradle base plugin, which is the one which
  * defines the build directory.
  */
-
-apply(plugin = "base")
+plugins {
+    base
+}
 
 if (project != rootProject) {
     group = rootProject.group

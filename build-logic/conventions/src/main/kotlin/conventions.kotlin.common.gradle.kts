@@ -7,12 +7,13 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
  * Convention plugin that applies common config for Kotlin modules.
  * Extends: `conventions.base`
  */
+plugins {
+    id("conventions.base")
 
-apply(plugin = "conventions.base")
-
-apply(plugin = "org.jetbrains.kotlin.multiplatform")
-apply(plugin = "io.kotest")
-apply(plugin = "com.google.devtools.ksp")
+    id("org.jetbrains.kotlin.multiplatform")
+    id("io.kotest")
+    id("com.google.devtools.ksp")
+}
 
 configure<KotlinMultiplatformExtension> {
     compilerOptions {

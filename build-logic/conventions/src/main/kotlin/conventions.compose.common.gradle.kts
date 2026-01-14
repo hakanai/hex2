@@ -2,11 +2,12 @@
  * Convention plugin that applies common config for Compose modules.
  * Extends: `conventions.kotlin.common`
  */
+plugins {
+    id("conventions.kotlin.common")
 
-apply(plugin = "conventions.kotlin.common")
-
-apply(plugin = "org.jetbrains.compose")
-apply(plugin = "org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.compose")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
 
 // TODO: Could check things like,
 //        - desktop is not added as a dependency
