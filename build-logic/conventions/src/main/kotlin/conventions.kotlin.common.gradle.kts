@@ -1,3 +1,4 @@
+
 import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
@@ -15,6 +16,7 @@ plugins {
     id("io.kotest")
     id("com.google.devtools.ksp")
 }
+
 val libs = the<LibrariesForLibs>()
 
 configure<KotlinMultiplatformExtension> {

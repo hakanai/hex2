@@ -14,3 +14,9 @@ if (project != rootProject) {
 } else {
     // group and version will be defined
 }
+
+afterEvaluate {
+    if (project.description.isNullOrBlank()) {
+        error("project.description is missing in project '$path'")
+    }
+}
