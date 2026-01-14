@@ -1,4 +1,4 @@
-package mapped
+package garden.ephemeral.hex.binary.mapped
 
 import garden.ephemeral.hex.binary.BinaryFactory
 import garden.ephemeral.hex.binary.io.Path
