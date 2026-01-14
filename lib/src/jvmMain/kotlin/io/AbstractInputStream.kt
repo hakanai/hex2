@@ -1,5 +1,6 @@
 package garden.ephemeral.hex.io
 
+import garden.ephemeral.hex.binary.io.IOException
 import java.io.InputStream
 
 /**

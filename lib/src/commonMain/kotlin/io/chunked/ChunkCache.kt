@@ -1,7 +1,7 @@
 package garden.ephemeral.hex.io.chunked
 
 import androidx.compose.runtime.mutableStateMapOf
-import garden.ephemeral.hex.util.requireNonNegative
+import garden.ephemeral.hex.binary.util.requireNonNegative
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

@@ -4,17 +4,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import garden.ephemeral.hex.io.IOException
-import garden.ephemeral.hex.io.Path
+import garden.ephemeral.hex.binary.io.IOException
+import garden.ephemeral.hex.binary.io.Path
+import garden.ephemeral.hex.binary.mapped.CloseableMappedFile
+import garden.ephemeral.hex.binary.mapped.MappedFile
+import garden.ephemeral.hex.binary.mapped.MappedFileSystem
+import garden.ephemeral.hex.binary.util.ImmutableByteArray
+import garden.ephemeral.hex.binary.util.newDependent
+import garden.ephemeral.hex.binary.util.requireNonNegative
 import garden.ephemeral.hex.io.chunked.Chunk
 import garden.ephemeral.hex.io.chunked.ChunkCache
 import garden.ephemeral.hex.io.chunked.ChunkLoader
-import garden.ephemeral.hex.io.mapped.CloseableMappedFile
-import garden.ephemeral.hex.io.mapped.MappableFileSystem
-import garden.ephemeral.hex.io.mapped.MappedFile
-import garden.ephemeral.hex.util.ImmutableByteArray
-import garden.ephemeral.hex.util.newDependent
-import garden.ephemeral.hex.util.requireNonNegative
 import garden.ephemeral.hex.viewer.BinaryFileState.Closed
 import garden.ephemeral.hex.viewer.BinaryFileState.OpenFailed
 import garden.ephemeral.hex.viewer.BinaryFileState.OpenState
@@ -37,7 +37,7 @@ interface BinaryFileState : AutoCloseable {
     /**
      * The file system the file is on.
      */
-    val fileSystem: MappableFileSystem
+    val fileSystem: MappedFileSystem
 
     /**
      * The current state of the file handle.
@@ -129,7 +129,7 @@ interface BinaryFileState : AutoCloseable {
 
 private class BinaryFileStateImpl(
     override val filePath: Path,
-    override val fileSystem: MappableFileSystem,
+    override val fileSystem: MappedFileSystem,
 ) : BinaryFileState, ChunkLoader {
     override var openState by mutableStateOf<OpenState>(Closed)
         private set
@@ -227,5 +227,5 @@ private class BinaryFileStateImpl(
  * @param fileSystem the file system the file is on.
  * @return the hex viewer file state.
  */
-fun createHexViewerFileState(filePath: Path, fileSystem: MappableFileSystem): BinaryFileState =
+fun createHexViewerFileState(filePath: Path, fileSystem: MappedFileSystem): BinaryFileState =
     BinaryFileStateImpl(filePath, fileSystem)

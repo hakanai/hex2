@@ -1,6 +1,7 @@
 package garden.ephemeral.hex.io
 
-import garden.ephemeral.hex.util.requireIndicesInRange
+import garden.ephemeral.hex.binary.io.IOException
+import garden.ephemeral.hex.binary.util.requireIndicesInRange
 import java.io.InputStream
 import java.io.Reader
 import java.nio.ByteBuffer

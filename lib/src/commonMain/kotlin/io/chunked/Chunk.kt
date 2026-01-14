@@ -1,6 +1,6 @@
 package garden.ephemeral.hex.io.chunked
 
-import garden.ephemeral.hex.util.ImmutableByteArray
+import garden.ephemeral.hex.binary.util.ImmutableByteArray
 
 /**
  * Holds information about a single chunk of data from the file.

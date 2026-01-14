@@ -1,14 +1,14 @@
 package garden.ephemeral.hex.ui.datatransfer
 
-import garden.ephemeral.hex.io.Path
+import garden.ephemeral.hex.binary.io.Path
+import garden.ephemeral.hex.binary.io.createTempFile
+import garden.ephemeral.hex.binary.util.intersperse
 import garden.ephemeral.hex.io.inputStream
 import garden.ephemeral.hex.io.joinToReader
-import garden.ephemeral.hex.util.intersperse
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.DataFlavor.javaJVMLocalObjectMimeType
 import java.awt.datatransfer.Transferable
 import java.awt.datatransfer.UnsupportedFlavorException
-import kotlin.getValue
 
 /**
  * A transferable where the text has not been gathered up-front, but is done some time later,
@@ -60,7 +60,7 @@ fun lazyTempFileTransferable(
 ): Transferable = functionalTransferable(
     flavor = DataFlavor.javaFileListFlavor,
     createTransferData = {
-        val tempFile = Path.createTempFile(prefix = prefix, suffix = suffix)
+        val tempFile = createTempFile(prefix = prefix, suffix = suffix)
         writeFileData(tempFile)
         listOf(tempFile)
     }

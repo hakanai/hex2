@@ -1,6 +1,6 @@
 package garden.ephemeral.hex.io.chunked
 
-import garden.ephemeral.hex.util.requireNonNegative
+import garden.ephemeral.hex.binary.util.requireNonNegative
 
 /**
  * Holds information about a single file extent.

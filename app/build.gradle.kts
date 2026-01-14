@@ -9,7 +9,9 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(projects.binary)
                 implementation(projects.lib)
+
                 implementation(compose.foundation)
                 implementation(compose.ui)
                 implementation(compose.components.resources)
@@ -22,8 +24,6 @@ kotlin {
         commonTest {
             dependencies {
                 // implementation(compose.uiTest)
-                implementation(libs.kotest.framework.engine)
-                implementation(libs.kotest.assertions.core)
             }
         }
         jvmMain {
@@ -31,11 +31,6 @@ kotlin {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.jewel.int.ui.standalone)
                 implementation(libs.jewel.int.ui.decorated.window)
-            }
-        }
-        jvmTest {
-            dependencies {
-                implementation(libs.kotest.runner.junit5)
             }
         }
     }

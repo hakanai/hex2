@@ -2,8 +2,8 @@ package garden.ephemeral.hex
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.application
-import garden.ephemeral.hex.io.Path
-import garden.ephemeral.hex.io.mapped.MappableFileSystem
+import garden.ephemeral.hex.binary.io.Path
+import garden.ephemeral.hex.binary.mapped.MappedFileSystems
 import garden.ephemeral.hex.ui.AboutDialog
 import garden.ephemeral.hex.ui.AppState
 import garden.ephemeral.hex.ui.mainwindow.MainWindow
@@ -24,9 +24,8 @@ fun main() = application {
         // TODO: Delete before comGlobalAppThemeProvidermit
         val mainWindowState = MainWindowState(
             createHexViewerState(
-
                 filePath = Path("../gradle/wrapper/gradle-wrapper.jar"),
-                fileSystem = MappableFileSystem.SYSTEM,
+                fileSystem = MappedFileSystems.System,
             )
         )
 

@@ -1,5 +1,6 @@
 package garden.ephemeral.hex.io
 
+import garden.ephemeral.hex.binary.io.IOException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.comparables.shouldBeLessThan

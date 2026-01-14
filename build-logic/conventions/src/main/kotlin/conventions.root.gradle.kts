@@ -14,3 +14,9 @@ if (!hasProperty("version")) {
         override fun toString() = value
     }
 }
+
+tasks.clean {
+    doLast {
+        delete(gradle.includedBuilds.map { it.projectDir.resolve("build") })
+    }
+}

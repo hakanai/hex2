@@ -1,3 +1,4 @@
+import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -14,6 +15,7 @@ plugins {
     id("io.kotest")
     id("com.google.devtools.ksp")
 }
+val libs = the<LibrariesForLibs>()
 
 configure<KotlinMultiplatformExtension> {
     compilerOptions {
@@ -32,6 +34,20 @@ configure<KotlinMultiplatformExtension> {
         languageVersion = JavaLanguageVersion.of(25)
         @Suppress("UnstableApiUsage")
         vendor = JvmVendorSpec.JETBRAINS
+    }
+
+    sourceSets {
+        commonTest {
+            dependencies {
+                implementation(libs.kotest.framework.engine)
+                implementation(libs.kotest.assertions.core)
+            }
+        }
+        jvmTest {
+            dependencies {
+                implementation(libs.kotest.runner.junit5)
+            }
+        }
     }
 }
 

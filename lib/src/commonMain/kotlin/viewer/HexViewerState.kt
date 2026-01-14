@@ -2,8 +2,8 @@ package garden.ephemeral.hex.viewer
 
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
-import garden.ephemeral.hex.io.Path
-import garden.ephemeral.hex.io.mapped.MappableFileSystem
+import garden.ephemeral.hex.binary.io.Path
+import garden.ephemeral.hex.binary.mapped.MappedFileSystem
 import garden.ephemeral.hex.ui.datatransfer.createNativeClipEntryForBinarySelection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -65,7 +65,7 @@ class HexViewerStateImpl(
  * @param fileSystem the file system the file is on.
  * @return the hex viewer file state.
  */
-fun createHexViewerState(filePath: Path, fileSystem: MappableFileSystem): HexViewerState =
+fun createHexViewerState(filePath: Path, fileSystem: MappedFileSystem): HexViewerState =
     HexViewerStateImpl(
         fileState = createHexViewerFileState(filePath = filePath, fileSystem = fileSystem),
         selectionState = createHexViewerSelectionState(),

@@ -6,6 +6,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(projects.binary)
+
                 implementation(compose.foundation)
                 implementation(compose.ui)
                 implementation(compose.components.resources)
@@ -15,21 +17,10 @@ kotlin {
                 implementation(libs.kotlin.reflect)
             }
         }
-        commonTest {
-            dependencies {
-                implementation(libs.kotest.framework.engine)
-                implementation(libs.kotest.assertions.core)
-            }
-        }
         jvmMain {
             dependencies {
                 implementation(libs.jna)
                 implementation(libs.jna.platform)
-            }
-        }
-        jvmTest {
-            dependencies {
-                implementation(libs.kotest.runner.junit5)
             }
         }
     }

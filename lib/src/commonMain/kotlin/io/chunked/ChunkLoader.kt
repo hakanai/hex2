@@ -1,6 +1,6 @@
 package garden.ephemeral.hex.io.chunked
 
-import garden.ephemeral.hex.util.ImmutableByteArray
+import garden.ephemeral.hex.binary.util.ImmutableByteArray
 
 /**
  * Simplified interface for loading chunks and information about chunks.
