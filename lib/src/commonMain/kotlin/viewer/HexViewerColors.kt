@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.takeOrElse
  * To get the default set of colors, see [HexViewerDefaults.colors].
  */
 @Immutable
-class HexViewerColors(
+data class HexViewerColors(
     val containerColor: Color,
     val contentColor: Color,
     val headerContainerColor: Color,
@@ -78,51 +78,4 @@ class HexViewerColors(
     internal fun TextSelectionColors?.takeOrElse(
         block: () -> TextSelectionColors
     ): TextSelectionColors = this ?: block()
-
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is HexViewerColors) return false
-
-        if (containerColor != other.containerColor) return false
-        if (contentColor != other.contentColor) return false
-        if (headerContainerColor != other.headerContainerColor) return false
-        if (headerContentColor != other.headerContentColor) return false
-        if (placeholderContentColor != other.placeholderContentColor) return false
-        if (unprintableAsciiContentColor != other.unprintableAsciiContentColor) return false
-        if (offsetColumnContentColor != other.offsetColumnContentColor) return false
-        if (offsetColumnContainerColor != other.offsetColumnContainerColor) return false
-        if (hexColumnContentColor != other.hexColumnContentColor) return false
-        if (hexColumnContainerColor != other.hexColumnContainerColor) return false
-        if (asciiColumnContentColor != other.asciiColumnContentColor) return false
-        if (asciiColumnContainerColor != other.asciiColumnContainerColor) return false
-        if (selectionColors != other.selectionColors) return false
-        if (cursorHighlightColor != other.cursorHighlightColor) return false
-        if (cursorRowHighlightColor != other.cursorRowHighlightColor) return false
-        if (errorContainerColor != other.errorContainerColor) return false
-        if (errorContentColor != other.errorContentColor) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = containerColor.hashCode()
-        result = 31 * result + contentColor.hashCode()
-        result = 31 * result + headerContainerColor.hashCode()
-        result = 31 * result + headerContentColor.hashCode()
-        result = 31 * result + placeholderContentColor.hashCode()
-        result = 31 * result + unprintableAsciiContentColor.hashCode()
-        result = 31 * result + offsetColumnContentColor.hashCode()
-        result = 31 * result + offsetColumnContainerColor.hashCode()
-        result = 31 * result + hexColumnContentColor.hashCode()
-        result = 31 * result + hexColumnContainerColor.hashCode()
-        result = 31 * result + asciiColumnContentColor.hashCode()
-        result = 31 * result + asciiColumnContainerColor.hashCode()
-        result = 31 * result + selectionColors.hashCode()
-        result = 31 * result + cursorHighlightColor.hashCode()
-        result = 31 * result + cursorRowHighlightColor.hashCode()
-        result = 31 * result + errorContainerColor.hashCode()
-        result = 31 * result + errorContentColor.hashCode()
-        return result
-    }
 }

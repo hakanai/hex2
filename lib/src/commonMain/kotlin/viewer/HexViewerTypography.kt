@@ -9,7 +9,7 @@ import androidx.compose.ui.text.TextStyle
  * To get the default set of typography, see [HexViewerDefaults.typography].
  */
 @Immutable
-class HexViewerTypography(
+data class HexViewerTypography(
     val default: TextStyle,
     val headers: TextStyle,
     val placeholders: TextStyle,
@@ -33,24 +33,4 @@ class HexViewerTypography(
         )
 
     internal fun TextStyle?.takeOrElse(block: () -> TextStyle): TextStyle = this ?: block()
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is HexViewerTypography) return false
-
-        if (default != other.default) return false
-        if (headers != other.headers) return false
-        if (placeholders != other.placeholders) return false
-        if (unprintableAscii != other.unprintableAscii) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = default.hashCode()
-        result = 31 * result + headers.hashCode()
-        result = 31 * result + placeholders.hashCode()
-        result = 31 * result + unprintableAscii.hashCode()
-        return result
-    }
 }
