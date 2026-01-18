@@ -18,6 +18,7 @@ interface Binary : AutoCloseable {
      * @return the single byte.
      * @throws IndexOutOfBoundsException if the position is out of bounds.
      */
+    @Deprecated("Nobody should be using single-byte reads, or encouraging anyone else to do so")
     fun read(position: Long): Byte
 
     /**

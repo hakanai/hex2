@@ -1,6 +1,6 @@
 package garden.ephemeral.hex.interpreters.util
 
-interface BitField<B> {
+interface BitField<B : Comparable<B>> {
     /**
      * The number of bits you have to shift this field to the right
      * to move its lowest bit to the lowest bit of the full value

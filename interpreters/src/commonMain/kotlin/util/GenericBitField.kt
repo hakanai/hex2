@@ -24,12 +24,21 @@ internal class GenericBitField<B : Comparable<B>> private constructor(
     override val mask: B = (one shl numBits) - one
     override val maskInPlace: B = mask shl shift
 
+    init {
+        println("*** shift = $shift\n" +
+                "    numBits = $numBits\n" +
+                "    mask = ${mask.genericToString(16)}\n" +
+                "    maskInPlace = ${maskInPlace.genericToString(16)}")
+    }
+
     // TODO: Rename to unpack?
     override fun evaluate(value: B): B = (value shr shift) and mask
 
     override fun pack(value: B): B {
         require(value in zero..mask) {
-            "Value $value is out of range for this bit field! (0..$mask)"
+            val value16 = "0x${value.genericToString(radix = 16)}"
+            val mask16 = "0x${mask.genericToString(radix = 16)}"
+            "Value $value16 is out of range for this bit field! (0..$mask16)"
         }
         return value shl shift
     }

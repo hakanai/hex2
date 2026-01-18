@@ -4,6 +4,7 @@ package garden.ephemeral.hex.binary
  * Base class for new binary implementations.
  */
 abstract class AbstractBinary : Binary {
+    @Deprecated("Nobody should be using single-byte reads, or encouraging anyone else to do so")
     override fun read(position: Long): Byte {
         if (position < 0 || position >= length()) {
             throw IndexOutOfBoundsException("Position $position is out of bounds (0..${length() - 1})")

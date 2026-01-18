@@ -1,6 +1,7 @@
 package garden.ephemeral.hex.interpreters.strings
 
 import garden.ephemeral.hex.binary.Binary
+import garden.ephemeral.hex.binary.readToNewBuffer
 import garden.ephemeral.hex.interpreters.AbstractInterpreter
 import java.nio.charset.Charset
 
@@ -13,8 +14,7 @@ class StringzInterpreter(val charset: Charset) :
     override fun interpret(binary: Binary, position: Long, length: Long): StringValue {
         require(length <= Int.MAX_VALUE) { "Strings cannot be longer than Integer.MAX_VALUE: $length" }
 
-        val buffer = ByteArray(length.toInt())
-        binary.read(position, buffer)
+        val buffer = binary.readToNewBuffer(position, length.toInt())
 
         //TODO: Open question about whether stringz should support 2-byte charsets.
         var endIndex = 0

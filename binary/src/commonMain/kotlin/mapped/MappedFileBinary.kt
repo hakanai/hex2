@@ -3,7 +3,7 @@ package garden.ephemeral.hex.binary.mapped
 import garden.ephemeral.hex.binary.AbstractBinary
 
 /**
- * Binary which maps a file into memory.
+ * A binary which exposes the data contained in a file we have mapped into memory.
  */
 internal class MappedFileBinary(private val mappedFile: CloseableMappedFile) : AbstractBinary() {
 
