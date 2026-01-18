@@ -1,7 +1,8 @@
 package garden.ephemeral.hex.binary.net
 
 import garden.ephemeral.hex.binary.Binary
-import garden.ephemeral.hex.binary.BinaryFactory
+import garden.ephemeral.hex.binary.mapped.openFileAsBinary
+import garden.ephemeral.hex.binary.binaryWrapping
 import java.io.IOException
 
 /**
@@ -16,9 +17,9 @@ import java.io.IOException
 @Throws(IOException::class)
 fun loadBinaryFromURL(url: String): Binary {
     if (url.startsWith("file:")) {
-        return BinaryFactory.openFileAsBinary(pathOfFileURL(url))
+        return openFileAsBinary(pathOfFileURL(url))
     } else {
         val data = loadDataFromURL(url)
-        return BinaryFactory.wrap(data)
+        return binaryWrapping(data)
     }
 }

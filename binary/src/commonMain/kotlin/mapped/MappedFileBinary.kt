@@ -5,7 +5,7 @@ import garden.ephemeral.hex.binary.AbstractBinary
 /**
  * Binary which maps a file into memory.
  */
-internal class MemoryMappedFileBinary(private val mappedFile: CloseableMappedFile) : AbstractBinary() {
+internal class MappedFileBinary(private val mappedFile: CloseableMappedFile) : AbstractBinary() {
 
     override fun length(): Long = mappedFile.byteSize()
 

@@ -4,8 +4,16 @@ fun requireNonNegative(value: Int, name: String) {
     require(value >= 0) { "$name must be non-negative, but was: $value" }
 }
 
+fun requirePositive(value: Int, name: String) {
+    require(value > 0) { "$name must be positive, but was: $value" }
+}
+
 fun requireNonNegative(value: Long, name: String) {
     require(value >= 0) { "$name must be non-negative, but was: $value" }
+}
+
+fun requirePositive(value: Long, name: String) {
+    require(value > 0) { "$name must be positive, but was: $value" }
 }
 
 fun requireIndicesInRange(offset: Int, length: Int, array: ByteArray) =

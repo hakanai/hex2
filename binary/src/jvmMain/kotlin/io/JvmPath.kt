@@ -20,7 +20,7 @@ class JvmPath internal constructor(internal val internalPath: NioPath) : Abstrac
         if (this === other) return true
         if (other !is JvmPath) return false
 
-        return toString() == other.toString()
+        return internalPath == other.internalPath
     }
 
     override fun hashCode(): Int {

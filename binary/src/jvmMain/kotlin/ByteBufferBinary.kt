@@ -41,8 +41,22 @@ internal class ByteBufferBinary(private val byteBuffer: ByteBuffer) : AbstractBi
     }
 
     override fun readSpi(position: Long, buffer: OutBuffer): Unit = withReadLock {
-        buffer.withDirectAccess { array, arrayOffset, arrayLength ->
-            byteBuffer.get(position.toInt(), array, arrayOffset, arrayLength)
+        if (byteBuffer.hasArray()) {
+            buffer.write(
+                data = byteBuffer.array(),
+                dataIndex = byteBuffer.arrayOffset(),
+                dataLength = buffer.remaining(),
+            )
+        } else {
+            // not array-backed
+            buffer.withDirectAccess { array, arrayOffset, arrayLength ->
+                byteBuffer.get(
+                    /* index = */ position.toInt(),
+                    /* dst = */ array,
+                    /* offset = */ arrayOffset,
+                    /* length = */ arrayLength,
+                )
+            }
         }
     }
 

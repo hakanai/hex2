@@ -37,7 +37,7 @@ interface Binary : AutoCloseable {
      * @param length the length to return.
      * @return the slice of the binary.
      */
-    fun slice(position: Long, length: Long): Binary?
+    fun slice(position: Long, length: Long): Binary
 
     /**
      * Closes the binary.  Other methods SHOULD NOT be used after closing.

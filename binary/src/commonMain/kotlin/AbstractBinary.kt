@@ -73,6 +73,40 @@ abstract class AbstractBinary : Binary {
 
         fun hasRemaining(): Boolean = remaining() > 0
 
+        /**
+         * Convenience method to write a slice of a byte array.
+         *
+         * @param data the array containing the data to write.
+         * @param dataIndex the index into `data` where the data starts. Defaults to 0.
+         * @param dataLength the length of data in `data` to write.
+         */
+        fun write(data: ByteArray, dataIndex: Int = 0, dataLength: Int = data.size - dataIndex) {
+            data.copyInto(
+                destination = this.array,
+                destinationOffset = arrayOffset,
+                startIndex = dataIndex,
+                endIndex = dataLength
+            )
+            arrayOffset += dataLength
+        }
+
+        /**
+         * Convenience method to write a slice of an unsigned byte array.
+         * Elements are automatically cast to byte.
+         *
+         * @param data the array containing the data to write.
+         * @param dataIndex the index into `data` where the data starts. Defaults to 0.
+         * @param dataLength the length of data in `data` to write.
+         */
+        @OptIn(ExperimentalUnsignedTypes::class)
+        fun write(data: UByteArray, dataIndex: Int = 0, dataLength: Int = data.size - dataIndex) =
+            write(data = data.asByteArray(), dataIndex = dataIndex, dataLength = dataLength)
+
+        /**
+         * Workaround for cases where we don't just have an array to copy in. Hands out the
+         * array, offset, and length, and lets the caller write whatever they want.
+         * I hate that this exists, but the alternative would have been single byte writes.
+         */
         fun withDirectAccess(block: (array: ByteArray, arrayOffset: Int, arrayLength: Int) -> Unit) = block(array, arrayOffset, remaining())
     }
 }

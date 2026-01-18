@@ -1,6 +1,5 @@
 package garden.ephemeral.hex.binary.mapped
 
-import garden.ephemeral.hex.binary.BinaryFactory
 import garden.ephemeral.hex.binary.io.Path
 import garden.ephemeral.hex.binary.io.createTempFile
 import garden.ephemeral.hex.binary.io.deleteFile
@@ -9,7 +8,7 @@ import garden.ephemeral.hex.binary.sharedSpecs
 import io.kotest.assertions.fail
 import io.kotest.core.spec.style.FreeSpec
 
-class MemoryMappedFileBinarySpec : FreeSpec({
+class MappedFileBinarySpec : FreeSpec({
     /**
      * Like the kotest utility of the same name, except we return our own [Path] type.
      */
@@ -33,6 +32,6 @@ class MemoryMappedFileBinarySpec : FreeSpec({
             }
         }
         writeDataToFile(tempFile, sampleData)
-        BinaryFactory.openFileAsBinary(tempFile)
+        openFileAsBinary(tempFile)
     }
 })
