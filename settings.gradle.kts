@@ -27,5 +27,7 @@ dependencyResolutionManagement {
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":binary")
+include(":interpreters")
+//include(":interpreters-ui")
 include(":lib")
 include(":app")
