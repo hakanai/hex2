@@ -14,7 +14,7 @@ private const val NANOSECONDS_PER_SECOND: Long = 1_000_000_000L
  */
 internal fun interpretMacNSDateInstant(binary: Binary, position: Long): InstantValue {
     // Value is the number of seconds since January 1, 2001 (UTC)
-    val value = Double.fromBits(BigEndian.getLong(binary, position))
+    val value = Double.fromBits(BigEndian.getSInt64(binary, position))
 
     val integerPart = value.toLong()
     val fractionalPart = value - integerPart
@@ -40,7 +40,7 @@ internal fun interpretMacNSDateInstant(binary: Binary, position: Long): InstantV
  */
 internal fun interpretMacClassicInstant(binary: Binary, position: Long): InstantValue {
     // The value is seconds since January 1, 1904 (UTC)
-    val value: UInt = BigEndian.getUInt(binary, position)
+    val value = BigEndian.getUInt32(binary, position)
 
     return InstantValue(
         length = 4,

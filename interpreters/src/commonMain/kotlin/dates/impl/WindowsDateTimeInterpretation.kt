@@ -21,7 +21,7 @@ private const val TIME_UNITS_PER_MILLISECOND = 10000
  */
 internal fun interpretWindowsFileTime(binary: Binary, position: Long): InstantValue {
     // Value is the number of 100-nanosecond intervals since January 1, 1601 (UTC)
-    val value = LittleEndian.getLong(binary, position)
+    val value = LittleEndian.getSInt64(binary, position)
 
     val offset = UnnormalizedDuration(value = value, units = FileTimeOffsetUnits)
 
@@ -50,17 +50,17 @@ fun interpretWindowsSystemTime(binary: Binary, position: Long): LocalDateTimeVal
     return LocalDateTimeValue(
         date = LocalDateValue(
             length = 8,
-            year = LittleEndian.getUShort(binary, position).toInt(),
-            month = LittleEndian.getUShort(binary, position + 2).toInt(),
+            year = LittleEndian.getUInt16(binary, position).toInt(),
+            month = LittleEndian.getUInt16(binary, position + 2).toInt(),
             // Skips wDayOfWeek at position + 4
-            day = LittleEndian.getUShort(binary, position + 6).toInt(),
+            day = LittleEndian.getUInt16(binary, position + 6).toInt(),
         ),
         time = LocalTimeValue(
             length = 8,
-            hour = LittleEndian.getUShort(binary, position + 8).toInt(),
-            minute = LittleEndian.getUShort(binary, position + 10).toInt(),
-            second = LittleEndian.getUShort(binary, position + 12).toInt(),
-            nanosecond = LittleEndian.getUShort(binary, position + 14).toInt(),
+            hour = LittleEndian.getUInt16(binary, position + 8).toInt(),
+            minute = LittleEndian.getUInt16(binary, position + 10).toInt(),
+            second = LittleEndian.getUInt16(binary, position + 12).toInt(),
+            nanosecond = LittleEndian.getUInt16(binary, position + 14).toInt(),
         )
     )
 }
@@ -72,7 +72,7 @@ private const val NANOSECONDS_PER_DAY: Long = 86_400_000_000_000L
  */
 internal fun interpretWindowsOLEDate(binary: Binary, position: Long): InstantValue {
     // value is the number of days since December 30, 1899.
-    val value = Double.fromBits(LittleEndian.getLong(binary, position))
+    val value = Double.fromBits(LittleEndian.getSInt64(binary, position))
 
     val integerPart = value.toLong()
     val fractionalPart = value - integerPart

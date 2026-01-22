@@ -4,8 +4,8 @@ import garden.ephemeral.hex.binary.Binary
 import garden.ephemeral.hex.interpreters.dates.Epoch
 import garden.ephemeral.hex.interpreters.dates.InstantValue
 import garden.ephemeral.hex.interpreters.dates.UnnormalizedDuration
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt32
 import garden.ephemeral.hex.interpreters.util.LittleEndian
-import garden.ephemeral.hex.interpreters.util.UnsignedOperations
 import kotlinx.datetime.DateTimeUnit
 
 private val TimeOffsetUnits = DateTimeUnit.MILLISECOND * 10
@@ -15,7 +15,7 @@ private val TimeOffsetUnits = DateTimeUnit.MILLISECOND * 10
 // Note that this is different from the Julian calendar! The Julian Day was originally devised as an aid to astronomers.
 // Since only days are counted, weeks, months, and years are ignored in calculations.
 // The Julian Day is defined to begin at noon; for simplicity, Notes assumes that the day begins at midnight.
-private val JulianDayField = UnsignedOperations.OnUInt.lowest(numBits = 24)
+private val JulianDayField = UInt32.lowestBits(numBits = 24)
 
 // The high-order byte, bits 31-24, encodes the time zone and Daylight Savings Time information.
 
@@ -39,8 +39,8 @@ fun interpretLotusNotesTimeDate(binary: Binary, position: Long): InstantValue {
     //    DWORD Innards[2];
     // } TIMEDATE;
 
-    val timeValue = LittleEndian.getUInt(binary, position)
-    val dateValue = LittleEndian.getUInt(binary, position + 4)
+    val timeValue = LittleEndian.getUInt32(binary, position)
+    val dateValue = LittleEndian.getUInt32(binary, position + 4)
 
     // > The first DWORD, Innards[0], contains the number of hundredths of seconds since midnight,
     // > Greenwich mean time.

@@ -1,7 +1,5 @@
 package garden.ephemeral.hex.interpreters.numbers.integers.types
 
-val x = 0.toUByte().plus(0UL)
-
 fun UByte.plus(other: UInt128): UInt128 = toUInt128().plus(other)
 fun UShort.plus(other: UInt128): UInt128 = toUInt128().plus(other)
 fun UInt.plus(other: UInt128): UInt128 = toUInt128().plus(other)

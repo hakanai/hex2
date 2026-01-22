@@ -1,5 +1,11 @@
 package garden.ephemeral.hex.interpreters.numbers.integers.types
 
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt16.Companion.wrap
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt32.Companion.wrap
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt64.Companion.wrap
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt8.Companion.wrap
+import garden.ephemeral.hex.interpreters.util.UnsignedInt
+
 /**
  * A not really primitive type for an unsigned 128-bit integer.
  *
@@ -9,7 +15,7 @@ package garden.ephemeral.hex.interpreters.numbers.integers.types
 class UInt128 internal constructor(
     internal val high: ULong,
     internal val low: ULong,
-) : Comparable<UInt128> {
+) : UnsignedInt<UInt128>, UnsignedIntConversions {
 
     // Ranges
     // omitted for now
@@ -21,7 +27,7 @@ class UInt128 internal constructor(
     operator fun plus(other: UInt): UInt128 = this.plus(other.toUInt128())
     operator fun plus(other: ULong): UInt128 = this.plus(other.toUInt128())
 
-    operator fun plus(other: UInt128): UInt128 {
+    override operator fun plus(other: UInt128): UInt128 {
         val lowSum = low + other.low
         val carry = if (lowSum < low) 1u else 0u
         return UInt128(high = high + other.high + carry, low = lowSum)
@@ -38,7 +44,7 @@ class UInt128 internal constructor(
     operator fun minus(other: UInt): UInt128 = this.minus(other.toUInt128())
     operator fun minus(other: ULong): UInt128 = this.minus(other.toUInt128())
 
-    operator fun minus(other: UInt128): UInt128 {
+    override operator fun minus(other: UInt128): UInt128 {
         val lowDifference = low - other.low
         val borrow = if (low < other.low) 1u else 0u
         return UInt128(high = high - other.high - borrow, low = lowDifference)
@@ -59,7 +65,7 @@ class UInt128 internal constructor(
     operator fun times(other: UInt): UInt128 = this.times(other.toUInt128())
     operator fun times(other: ULong): UInt128 = this.times(other.toUInt128())
 
-    operator fun times(other: UInt128): UInt128 {
+    override operator fun times(other: UInt128): UInt128 {
         return twoLimbMultiply(this, other)
     }
 
@@ -87,7 +93,7 @@ class UInt128 internal constructor(
     operator fun div(other: UInt): UInt128 = this.div(other.toUInt128())
     operator fun div(other: ULong): UInt128 = this.div(other.toUInt128())
 
-    operator fun div(other: UInt128): UInt128 {
+    override operator fun div(other: UInt128): UInt128 {
         if (other.high == 0UL) {
             if (other.low == 0UL) {
                 throw ArithmeticException("Division by zero")
@@ -111,7 +117,7 @@ class UInt128 internal constructor(
     operator fun rem(other: UInt): UInt128 = this.rem(other.toUInt128())
     operator fun rem(other: ULong): UInt128 = this.rem(other.toUInt128())
 
-    operator fun rem(other: UInt128): UInt128 {
+    override operator fun rem(other: UInt128): UInt128 {
         if (other.high == 0UL) {
             if (other.low == 0UL) {
                 throw ArithmeticException("Division by zero")
@@ -138,18 +144,33 @@ class UInt128 internal constructor(
     fun floorDiv(other: UInt): UInt128 = this.floorDiv(other.toUInt128())
     fun floorDiv(other: ULong): UInt128 = this.floorDiv(other.toUInt128())
 
-    fun floorDiv(other: UInt128): UInt128 = div(other)
+    override fun floorDiv(other: UInt128): UInt128 = div(other)
 
     fun mod(other: UByte): UInt128 = this.mod(other.toUInt128())
     fun mod(other: UShort): UInt128 = this.mod(other.toUInt128())
     fun mod(other: UInt): UInt128 = this.mod(other.toUInt128())
     fun mod(other: ULong): UInt128 = this.mod(other.toUInt128())
 
-    fun mod(other: UInt128): UInt128 = rem(other)
+    override fun mod(other: UInt128): UInt128 = rem(other)
 
     //endregion
 
-    //region Bitwise operations
+    //region Bitwise boolean operations
+
+    /**
+     * Performs a bitwise AND operation between the two values.
+     */
+    override infix fun and(other: UInt128): UInt128 = UInt128(high = high and other.high, low = low and other.low)
+
+    override infix fun or(other: UInt128): UInt128 = UInt128(high = high or other.high, low = low or other.low)
+
+    override infix fun xor(other: UInt128): UInt128 = UInt128(high = high xor other.high, low = low xor other.low)
+
+    override fun inv(): UInt128 = UInt128(high = high.inv(), low = low.inv())
+
+    //endregion
+
+    //region Bit shift operations
 
     /**
      * Shifts this value left by the [bitCount] number of bits.
@@ -157,7 +178,7 @@ class UInt128 internal constructor(
      * Note that only the seven lowest-order bits of the [bitCount] are used as the shift distance.
      * The shift distance actually used is therefore always in the range `0..127`.
      */
-    infix fun shl(bitCount: Int): UInt128 = when (val bitCount = bitCount and 0x7F) {
+    override infix fun shl(bitCount: Int): UInt128 = when (val bitCount = bitCount and 0x7F) {
         0 -> this
         in 0..63 -> UInt128(high = (high shl bitCount) or (low shr (64 - bitCount)), low = low shl bitCount)
         in 64..127 -> UInt128(high = low shl (bitCount - 64), low = 0UL)
@@ -170,122 +191,110 @@ class UInt128 internal constructor(
      * Note that only the seven lowest-order bits of the [bitCount] are used as the shift distance.
      * The shift distance actually used is therefore always in the range `0..127`.
      */
-    infix fun shr(bitCount: Int): UInt128 = when (val bitCount = bitCount and 0x7F) {
+    override infix fun shr(bitCount: Int): UInt128 = when (val bitCount = bitCount and 0x7F) {
         0 -> this
         in 0..63 -> UInt128(high = high shr bitCount, low = (low shr bitCount) or (high shl (64 - bitCount)))
         in 64..127 -> UInt128(high = 0UL, low = high shr (bitCount - 64))
         else -> throw AssertionError("Unreachable code reached: $bitCount")
     }
 
-    /**
-     * Performs a bitwise AND operation between the two values.
-     */
-    infix fun and(other: UInt128): UInt128 = UInt128(high = high and other.high, low = low and other.low)
-
-    /**
-     * Performs a bitwise OR operation between the two values.
-     */
-    infix fun or(other: UInt128): UInt128 = UInt128(high = high or other.high, low = low or other.low)
-
-    /**
-     * Performs a bitwise XOR operation between the two values.
-     */
-    infix fun xor(other: UInt128): UInt128 = UInt128(high = high xor other.high, low = low xor other.low)
-
-    /**
-     * Inverts the bits in this value.
-     */
-    fun inv(): UInt128 = UInt128(high = high.inv(), low = low.inv())
-
     //endregion
 
-    //region Integer conversions
+    //region Bit counting operations
 
     /**
-     * Converts this [UInt128] value to [Byte].
-     *
-     * If this value is less than or equal to [Byte.MAX_VALUE], the resulting `Byte` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `Byte` value is represented by the least significant 8 bits of this `UInt128` value.
-     * Note that the resulting `Byte` value may be negative.
+     * Counts the number of set bits in the binary representation of this
+     * [UInt128] number.
      */
-    fun toByte(): Byte = low.toByte()
+    override fun countOneBits(): Int = high.countOneBits() + low.countOneBits()
 
     /**
-     * Converts this [UInt128] value to [Short].
-     *
-     * If this value is less than or equal to [Short.MAX_VALUE], the resulting `Short` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `Short` value is represented by the least significant 16 bits of this `UInt128` value.
-     * Note that the resulting `Short` value may be negative.
+     * Counts the number of consecutive most significant bits that are zero in
+     * the binary representation of this [UInt128] number.
      */
-    fun toShort(): Short = low.toShort()
+    override fun countLeadingZeroBits(): Int {
+        val highCount = high.countLeadingZeroBits()
+        return if (highCount < 64) {
+            highCount
+        } else {
+            64 + low.countLeadingZeroBits()
+        }
+    }
 
     /**
-     * Converts this [UInt128] value to [Int].
-     *
-     * If this value is less than or equal to [Int.MAX_VALUE], the resulting `Int` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `Int` value is represented by the least significant 32 bits of this `UInt128` value.
-     * Note that the resulting `Int` value may be negative.
+     * Counts the number of consecutive least significant bits that are zero in
+     * the binary representation of this [UInt128] number.
      */
-    fun toInt(): Int = low.toInt()
+    override fun countTrailingZeroBits(): Int {
+        val lowCount = low.countTrailingZeroBits()
+        return if (lowCount < 64) {
+            lowCount
+        } else {
+            64 + high.countTrailingZeroBits()
+        }
+    }
 
     /**
-     * Converts this [UInt128] value to [Long].
-     *
-     * If this value is less than or equal to [Long.MAX_VALUE], the resulting `Long` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `Long` value is represented by the least significant 64 bits of this ``UInt128` value.
-     * Note that the resulting `Long` value may be negative.
+     * Returns a number having a single bit set in the position of the highest set bit
+     * of this [UInt128] number, or zero, if this number is zero.
      */
-    fun toLong(): Long = low.toLong()
+    override fun takeHighestOneBit(): UInt128 {
+        val highResult = high.takeHighestOneBit()
+        return if (highResult != 0UL) {
+            UInt128(high = highResult, low = 0UL)
+        } else {
+            UInt128(high = 0UL, low = low.takeHighestOneBit())
+        }
+    }
 
     /**
-     * Converts this [UInt128] value to [UByte].
-     *
-     * If this value is less than or equal to [UByte.MAX_VALUE], the resulting `UByte` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `UByte` value is represented by the least significant 8 bits of this `UInt128` value.
+     * Returns a number having a single bit set in the position of the lowest set bit
+     * of this [UInt128] number, or zero, if this number is zero.
      */
-    fun toUByte(): UByte = low.toUByte()
+    override fun takeLowestOneBit(): UInt128 {
+        val lowResult = low.takeLowestOneBit()
+        return if (lowResult != 0UL) {
+            UInt128(high = 0UL, low = lowResult)
+        } else {
+            UInt128(high = high.takeLowestOneBit(), low = 0UL)
+        }
+    }
 
-    /**
-     * Converts this [UInt128] value to [UShort].
-     *
-     * If this value is less than or equal to [UShort.MAX_VALUE], the resulting `UShort` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `UShort` value is represented by the least significant 16 bits of this `UInt128` value.
-     */
-    fun toUShort(): UShort = low.toUShort()
-
-    /**
-     * Converts this [UInt128] value to [UInt].
-     *
-     * If this value is less than or equal to [UInt.MAX_VALUE], the resulting `UInt` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `UInt` value is represented by the least significant 32 bits of this `UInt128` value.
-     */
-    fun toUInt(): UInt = low.toUInt()
-
-    /**
-     * Converts this [UInt128] value to [ULong].
-     *
-     * If this value is less than or equal to [ULong.MAX_VALUE], the resulting `ULong` value represents
-     * the same numerical value as this `UInt128`.
-     *
-     * The resulting `ULong` value is represented by the least significant 64 bits of this `UInt128` value.
-     */
-    fun toULong(): ULong = low
+    // XXX: Also on UInt and friends, but not here yet:
+    // fun UInt128.rotateLeft(bitCount: Int): UInt128 = ...
+    // fun UInt128.rotateRight(bitCount: Int): UInt128 = ...
 
     // endregion
+
+    //region Primitive conversions
+
+    override fun toByte(): Byte = low.toByte()
+
+    override fun toUByte(): UByte = low.toUByte()
+
+    override fun toShort(): Short = low.toShort()
+
+    override fun toUShort(): UShort = low.toUShort()
+
+    override fun toInt(): Int = low.toInt()
+
+    override fun toUInt(): UInt = low.toUInt()
+
+    override fun toLong(): Long = low.toLong()
+
+    override fun toULong(): ULong = low
+
+    // endregion
+
+    //region Unsigned int conversions
+
+    override fun toUInt8(): UInt8 = toUByte().wrap()
+    override fun toUInt16(): UInt16 = toUShort().wrap()
+    override fun toUInt32(): UInt32 = toUInt().wrap()
+    override fun toUInt64(): UInt64 = toULong().wrap()
+    override fun toUInt128(): UInt128 = this
+
+    //endregion
 
     // Floating point conversions
     // omitted for now
@@ -316,7 +325,7 @@ class UInt128 internal constructor(
      * @param radix the radix.
      * @return the string.
      */
-    fun toString(radix: Int): String = uint128ToString(this, radix)
+    override fun toString(radix: Int): String = uint128ToString(this, radix)
 
     override fun toString(): String = toString(radix = 10)
 
@@ -355,36 +364,22 @@ class UInt128 internal constructor(
 
     //endregion
 
-    companion object {
-        /**
-         * Constant for 0.
-         */
-        val ZERO = UInt128(high = 0UL, low = 0UL)
+    companion object : UnsignedInt.Companion<UInt128> {
+        override val SIZE_BYTES = 16
+        override val SIZE_BITS = 128
+        override val MIN_VALUE = UInt128(high = ULong.MIN_VALUE, low = ULong.MIN_VALUE)
+        override val MAX_VALUE = UInt128(high = ULong.MAX_VALUE, low = ULong.MAX_VALUE)
+        override val ZERO = UInt128(high = 0UL, low = 0UL)
+        override val ONE = UInt128(high = 0UL, low = 1UL)
 
-        /**
-         * Constant for 1.
-         */
-        val ONE = UInt128(high = 0UL, low = 1UL)
+        override fun fromValue(value: Any): UInt128 = when (value) {
+            is Int -> value.toUInt128()
+            is UnsignedIntConversions -> value.toUInt128()
+            else -> throw UnsupportedOperationException("Unsupported input type: ${this::class}")
+        }
 
-        /**
-         * Constant for the minimum value a UInt128 can have.
-         */
-        val MIN_VALUE = ZERO
-
-        /**
-         * Constant for the maximum value a UInt128 can have.
-         */
-        val MAX_VALUE = UInt128(high = ULong.MAX_VALUE, low = ULong.MAX_VALUE)
-
-        /**
-         * The number of bytes used to represent a UInt128 in binary form.
-         */
-        const val SIZE_BYTES = 16
-
-        /**
-         * The number of bits used to represent a UInt128 in binary form.
-         */
-        const val SIZE_BITS = 128
+        override fun fromString(string: String, radix: Int): UInt128 = string.toUInt128(radix = radix)
+        override fun tryFromString(string: String, radix: Int): UInt128? = string.toUInt128OrNull(radix = radix)
     }
 }
 

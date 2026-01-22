@@ -3,19 +3,25 @@ package garden.ephemeral.hex.interpreters.util
 import garden.ephemeral.hex.binary.Binary
 import garden.ephemeral.hex.binary.readToNewBuffer
 import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt128
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt16
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt16.Companion.wrap
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt32
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt32.Companion.wrap
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt64
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt64.Companion.wrap
 
 /**
  * Little Endian utilities.
  */
 object BigEndian {
-    fun getShort(binary: Binary, position: Long): Short {
+    fun getSInt16(binary: Binary, position: Long): Short {
         val buffer = binary.readToNewBuffer(position, 2)
         return ((buffer[0].toUByte().toInt() shl 8) or
                 buffer[1].toUByte().toInt()).toShort()
     }
 
-    fun getUShort(binary: Binary, position: Long): UShort =
-        getShort(binary, position).toUShort()
+    fun getUInt16(binary: Binary, position: Long): UInt16 =
+        getShort(binary, position).toUShort().wrap()
 
     private fun bytesToInt(buffer: ByteArray, offset: Int): Int =
         (buffer[offset].toUByte().toInt() shl 24) or
@@ -24,14 +30,14 @@ object BigEndian {
                 buffer[offset + 3].toUByte().toInt()
 
     @JvmStatic
-    fun getInt(binary: Binary, position: Long): Int {
+    fun getSInt32(binary: Binary, position: Long): Int {
         val buffer = binary.readToNewBuffer(position, 4)
         return bytesToInt(buffer = buffer, offset = 0)
     }
 
     @JvmStatic
-    fun getUInt(binary: Binary, position: Long): UInt =
-        getInt(binary, position).toUInt()
+    fun getUInt32(binary: Binary, position: Long): UInt32 =
+        getSInt32(binary, position).toUInt().wrap()
 
     private fun bytesToLong(buffer: ByteArray, offset: Int): Long {
         val high = bytesToInt(buffer = buffer, offset = offset)
@@ -40,15 +46,15 @@ object BigEndian {
     }
 
     @JvmStatic
-    fun getLong(binary: Binary, position: Long): Long {
+    fun getSInt64(binary: Binary, position: Long): Long {
         val buffer = binary.readToNewBuffer(position, 8)
         return bytesToLong(buffer = buffer, offset = 0)
     }
 
-    fun getULong(binary: Binary, position: Long): ULong =
-        getLong(binary, position).toULong()
+    fun getUInt64(binary: Binary, position: Long): UInt64 =
+        getSInt64(binary, position).toULong().wrap()
 
-    // no signed Int128 type yet
+    // no SInt128 type yet
 
     fun getUInt128(binary: Binary, position: Long): UInt128 {
         val buffer = binary.readToNewBuffer(position, 16)

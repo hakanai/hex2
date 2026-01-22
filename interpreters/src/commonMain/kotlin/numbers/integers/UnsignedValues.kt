@@ -1,23 +1,27 @@
 package garden.ephemeral.hex.interpreters.numbers.integers
 
 import garden.ephemeral.hex.interpreters.numbers.SimpleNumericValue
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt16
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt32
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt64
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt8
 
 /**
- * An unsigned byte value.
+ * An unsigned 8-bit integer value.
  */
-class UByteValue(value: UByte) : SimpleNumericValue<UByte>(length = 1, value = value)
+class UInt8Value(value: UInt8) : SimpleNumericValue<UInt8>(length = 1, value = value)
 
 /**
- * An unsigned short value.
+ * An unsigned 16-bit integer value.
  */
-class UShortValue(value: UShort) : SimpleNumericValue<UShort>(length = 2, value = value)
+class UInt16Value(value: UInt16) : SimpleNumericValue<UInt16>(length = 2, value = value)
 
 /**
- * An unsigned int value.
+ * An unsigned 32-bit integer value.
  */
-class UIntValue(value: UInt) : SimpleNumericValue<UInt>(length = 4, value = value)
+class UInt32Value(value: UInt32) : SimpleNumericValue<UInt32>(length = 4, value = value)
 
 /**
- * An unsigned long value.
+ * An unsigned 64-bit integer value.
  */
-class ULongValue(value: ULong) : SimpleNumericValue<ULong>(length = 8, value = value)
+class UInt64Value(value: UInt64) : SimpleNumericValue<UInt64>(length = 8, value = value)

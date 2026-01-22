@@ -11,56 +11,56 @@ object SignedInterpreters {
     /**
      * Interpreter for signed 8-bit integers.
      */
-    val SINT8: FixedLengthInterpreter<SByteValue> =
-        FixedLengthInterpreter<SByteValue>(identifier = "sint1", valueLength = 1) { binary, position ->
-            SByteValue(binary.read(position))
+    val SINT8: FixedLengthInterpreter<SInt8Value> =
+        FixedLengthInterpreter<SInt8Value>(identifier = "sint1", valueLength = 1) { binary, position ->
+            SInt8Value(binary.read(position))
         }
 
     /**
      * Interpreter for signed 16-bit integers (big endian).
      */
-    val SINT16_BE: FixedLengthInterpreter<SShortValue> =
-        FixedLengthInterpreter<SShortValue>(identifier = "sint2be", valueLength = 2) { binary, position ->
-            SShortValue(BigEndian.getShort(binary, position))
+    val SINT16_BE: FixedLengthInterpreter<SInt16Value> =
+        FixedLengthInterpreter<SInt16Value>(identifier = "sint2be", valueLength = 2) { binary, position ->
+            SInt16Value(BigEndian.getSInt16(binary, position))
         }
 
     /**
      * Interpreter for signed 16-bit integers (little endian).
      */
-    val SINT16_LE: FixedLengthInterpreter<SShortValue> =
-        FixedLengthInterpreter<SShortValue>(identifier = "sint2le", valueLength = 2) { binary, position ->
-            SShortValue(LittleEndian.getShort(binary, position))
+    val SINT16_LE: FixedLengthInterpreter<SInt16Value> =
+        FixedLengthInterpreter<SInt16Value>(identifier = "sint2le", valueLength = 2) { binary, position ->
+            SInt16Value(LittleEndian.getSInt16(binary, position))
         }
 
     /**
      * Interpreter for signed 32-bit integers (big endian).
      */
-    val SINT32_BE: FixedLengthInterpreter<SIntValue> =
-        FixedLengthInterpreter<SIntValue>(identifier = "sint4be", valueLength = 4) { binary, position ->
-            SIntValue(BigEndian.getInt(binary, position))
+    val SINT32_BE: FixedLengthInterpreter<SInt32Value> =
+        FixedLengthInterpreter<SInt32Value>(identifier = "sint4be", valueLength = 4) { binary, position ->
+            SInt32Value(BigEndian.getSInt32(binary, position))
         }
 
     /**
      * Interpreter for signed 32-bit integers (little endian).
      */
-    val SINT32_LE: FixedLengthInterpreter<SIntValue> =
-        FixedLengthInterpreter<SIntValue>(identifier = "sint4le", valueLength = 4) { binary, position ->
-            SIntValue(LittleEndian.getInt(binary, position))
+    val SINT32_LE: FixedLengthInterpreter<SInt32Value> =
+        FixedLengthInterpreter<SInt32Value>(identifier = "sint4le", valueLength = 4) { binary, position ->
+            SInt32Value(LittleEndian.getSInt32(binary, position))
         }
 
     /**
      * Interpreter for signed 64-bit integers (big endian).
      */
-    val SINT64_BE: FixedLengthInterpreter<SLongValue> =
-        FixedLengthInterpreter<SLongValue>(identifier = "sint8be", valueLength = 8) { binary, position ->
-            SLongValue(BigEndian.getLong(binary, position))
+    val SINT64_BE: FixedLengthInterpreter<SInt64Value> =
+        FixedLengthInterpreter<SInt64Value>(identifier = "sint8be", valueLength = 8) { binary, position ->
+            SInt64Value(BigEndian.getSInt64(binary, position))
         }
 
     /**
      * Interpreter for signed 64-bit integers (little endian).
      */
-    val SINT64_LE: FixedLengthInterpreter<SLongValue> =
-        FixedLengthInterpreter<SLongValue>(identifier = "sint8le", valueLength = 8) { binary, position ->
-            SLongValue(LittleEndian.getLong(binary, position))
+    val SINT64_LE: FixedLengthInterpreter<SInt64Value> =
+        FixedLengthInterpreter<SInt64Value>(identifier = "sint8le", valueLength = 8) { binary, position ->
+            SInt64Value(LittleEndian.getSInt64(binary, position))
         }
 }

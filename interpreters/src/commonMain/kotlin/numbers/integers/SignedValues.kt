@@ -3,21 +3,21 @@ package garden.ephemeral.hex.interpreters.numbers.integers
 import garden.ephemeral.hex.interpreters.numbers.SimpleNumericValue
 
 /**
- * A signed byte value.
+ * A signed 8-bit integer value.
  */
-class SByteValue(value: Byte) : SimpleNumericValue<Byte>(length = 1, value = value)
+class SInt8Value(value: Byte) : SimpleNumericValue<Byte>(length = 1, value = value)
 
 /**
- * A signed short value.
+ * A signed 16-bit integer value.
  */
-class SShortValue(value: Short) : SimpleNumericValue<Short>(length = 2, value = value)
+class SInt16Value(value: Short) : SimpleNumericValue<Short>(length = 2, value = value)
 
 /**
- * A signed int value.
+ * A signed 32-bit integer value.
  */
-class SIntValue(value: Int) : SimpleNumericValue<Int>(length = 4, value = value)
+class SInt32Value(value: Int) : SimpleNumericValue<Int>(length = 4, value = value)
 
 /**
- * A signed long value.
+ * A signed 64-bit integer value.
  */
-class SLongValue(value: Long) : SimpleNumericValue<Long>(length = 8, value = value)
+class SInt64Value(value: Long) : SimpleNumericValue<Long>(length = 8, value = value)

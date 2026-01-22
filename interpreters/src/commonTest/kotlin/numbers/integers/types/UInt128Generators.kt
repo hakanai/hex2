@@ -8,7 +8,50 @@ import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.of
 import io.kotest.property.arbitrary.uLong
+import kotlin.random.Random
 import kotlin.random.nextULong
+
+fun UInt128.Companion.random(bits: Int, rng: Random = Random.Default): UInt128 {
+    require(bits in 0..128)
+    return when {
+        bits == 0 -> UInt128.ZERO
+        bits <= 64 -> (rng.nextULong() and ((1uL shl bits) - 1uL)).toUInt128()
+        else -> {
+            val highBits = bits - 64
+            val high = rng.nextULong() and ((1uL shl highBits) - 1uL)
+            val low = rng.nextULong()
+            UInt128(high, low)
+        }
+    }
+}
+
+fun ULong.highestSetBit64(): Int {
+    return 63 - this.countLeadingZeroBits()
+}
+
+fun UInt128.highestSetBit(): Int {
+    return if (high != 0UL) {
+        64 + high.highestSetBit64()
+    } else {
+        low.highestSetBit64()
+    }
+}
+
+fun Arb.Companion.uint128(range: ClosedRange<UInt128>): Arb<UInt128> = arbitrary { randomSource ->
+    val min = range.start
+    val max = range.endInclusive
+    require(min <= max) { "Invalid range" }
+
+    val diff = max - min
+    val bits = diff.highestSetBit() + 1 // helper: index of highest set bit
+    var value: UInt128
+    do {
+        val candidate = UInt128.random(bits, randomSource.random)
+        value = min + candidate
+    } while (value > max)
+    value
+}
+
 
 fun Arb.Companion.uint128(): Arb<UInt128> {
     val uniform = arbitrary {

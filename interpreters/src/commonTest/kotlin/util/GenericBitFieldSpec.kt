@@ -1,31 +1,37 @@
 package garden.ephemeral.hex.interpreters.util
 
 import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt128
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt16
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt16.Companion.wrap
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt32
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt32.Companion.wrap
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt64
+import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt64.Companion.wrap
 import garden.ephemeral.hex.interpreters.numbers.integers.types.toUInt128
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 
 class GenericBitFieldSpec : FreeSpec({
-    "for UShort" - {
+    "for UInt16" - {
         "shifting" {
             // Three reads of 5 bits at a time, just to make sure it shifts correctly.
-            val field1 = UnsignedOperations.OnUShort.lowest(numBits = 5)
+            val field1 = UInt16.lowestBits(numBits = 5)
             val field2 = field1.next(numBits = 5)
             val field3 = field2.next(numBits = 5)
-            field1.evaluate(0xFFFFU) shouldBe 0x1FU
-            field2.evaluate(0xFFFFU) shouldBe 0x1FU
-            field3.evaluate(0xFFFFU) shouldBe 0x1FU
+            field1.evaluate(0xFFFFU.toUShort().wrap()) shouldBe 0x1FU
+            field2.evaluate(0xFFFFU.toUShort().wrap()) shouldBe 0x1FU
+            field3.evaluate(0xFFFFU.toUShort().wrap()) shouldBe 0x1FU
         }
     }
 
-    "for UInt" - {
+    "for UInt32" - {
         "shifting" {
             // Three reads of 5 bits at a time, just to make sure it shifts correctly.
-            val last5Bits = UnsignedOperations.OnUInt.lowest(numBits = 5)
-            last5Bits.evaluate(value = 0xFFFFU) shouldBe 0x1FU
-            last5Bits.next(numBits = 5).evaluate(0xFFFFU) shouldBe 0x1FU
-            last5Bits.next(numBits = 5).next(numBits = 5).evaluate(0xFFFFU) shouldBe 0x1FU
+            val last5Bits = UInt32.lowestBits(numBits = 5)
+            last5Bits.evaluate(value = 0xFFFFU.wrap()) shouldBe 0x1FU
+            last5Bits.next(numBits = 5).evaluate(0xFFFFU.wrap()) shouldBe 0x1FU
+            last5Bits.next(numBits = 5).next(numBits = 5).evaluate(0xFFFFU.wrap()) shouldBe 0x1FU
         }
     }
 
@@ -33,26 +39,26 @@ class GenericBitFieldSpec : FreeSpec({
         "shifting" {
             // Three reads of 5 bits at a time, just to make sure it shifts correctly.
 
-            val last5Bits = UnsignedOperations.OnULong.lowest(numBits = 5)
-            last5Bits.evaluate(0xFFFFFFFFUL) shouldBe 0x1FUL
+            val last5Bits = UInt64.lowestBits(numBits = 5)
+            last5Bits.evaluate(0xFFFFFFFFUL.wrap()) shouldBe 0x1FUL
             var next5Bits = last5Bits
-            for (i in 0..4) {
+            repeat(5) {
                 next5Bits = next5Bits.next(numBits = 5)
-                next5Bits.evaluate(0xFFFFFFFFUL) shouldBe 0x1FUL
+                next5Bits.evaluate(0xFFFFFFFFUL.wrap()) shouldBe 0x1FUL
             }
             next5Bits = next5Bits.next(numBits = 5)
-            next5Bits.evaluate(0xFFFFFFFFUL) shouldBe 0x3UL
+            next5Bits.evaluate(0xFFFFFFFFUL.wrap()) shouldBe 0x3UL
         }
 
         "larger than int" {
-            val last48Bits = UnsignedOperations.OnULong.lowest(numBits = 48)
-            last48Bits.evaluate(0xFFFF_FFFF_FFFF_FFFFUL) shouldBe 0xFFFFFFFFFFFFUL
+            val last48Bits = UInt64.lowestBits(numBits = 48)
+            last48Bits.evaluate(0xFFFF_FFFF_FFFF_FFFFUL.wrap()) shouldBe 0xFFFFFFFFFFFFUL
         }
     }
 
     "for UInt128" - {
         "shifting into the high part" - {
-            val lowest112 = UnsignedOperations.OnUInt128.lowest(numBits = 112)
+            val lowest112 = UInt128.lowestBits(numBits = 112)
             val next15 = lowest112.next(numBits = 15)
             "state matches what we expect" {
                 next15.shift shouldBe 112

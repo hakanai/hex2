@@ -12,7 +12,7 @@ import kotlinx.datetime.DateTimeUnit
  */
 internal fun interpretJavaTime(binary: Binary, position: Long): InstantValue {
     // Value is the number of milliseconds since January 1, 1970 (UTC)
-    val value = BigEndian.getLong(binary, position)
+    val value = BigEndian.getSInt64(binary, position)
 
     return InstantValue(
         length = 8,

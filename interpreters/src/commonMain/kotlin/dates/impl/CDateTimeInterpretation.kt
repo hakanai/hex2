@@ -18,13 +18,13 @@ private fun createCTime32(offset: Long) = createCTime(4, offset)
 
 internal fun interpretCTimeBE32(binary: Binary, position: Long): InstantValue {
     // Value is the number of seconds intervals since January 1, 1970 (UTC)
-    val offset = BigEndian.getInt(binary, position).toLong()
+    val offset = BigEndian.getSInt32(binary, position).toLong()
     return createCTime32(offset)
 }
 
 internal fun interpretCTimeLE32(binary: Binary, position: Long): InstantValue {
     // Value is the number of seconds intervals since January 1, 1970 (UTC)
-    val offset = LittleEndian.getInt(binary, position).toLong()
+    val offset = LittleEndian.getSInt32(binary, position).toLong()
     return createCTime32(offset)
 }
 
@@ -32,12 +32,12 @@ private fun createCTime64(offset: Long) = createCTime(8, offset)
 
 internal fun interpretCTimeBE64(binary: Binary, position: Long): InstantValue {
     // Value is the number of seconds intervals since January 1, 1970 (UTC)
-    val offset = BigEndian.getLong(binary, position)
+    val offset = BigEndian.getSInt64(binary, position)
     return createCTime64(offset)
 }
 
 internal fun interpretCTimeLE64(binary: Binary, position: Long): InstantValue {
     // Value is the number of seconds intervals since January 1, 1970 (UTC)
-    val offset = LittleEndian.getLong(binary, position)
+    val offset = LittleEndian.getSInt64(binary, position)
     return createCTime64(offset)
 }

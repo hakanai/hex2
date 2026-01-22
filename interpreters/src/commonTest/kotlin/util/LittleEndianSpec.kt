@@ -11,19 +11,19 @@ class LittleEndianSpec : FreeSpec({
 
     "getShort" - {
         "low values" {
-            LittleEndian.getShort(sampleData, 0) shouldBe 0x0201.toShort()
+            LittleEndian.getSInt16(sampleData, 0) shouldBe 0x0201.toShort()
         }
         "high values" {
-            LittleEndian.getShort(sampleData, 2) shouldBe 0xC2C1.toShort()
+            LittleEndian.getSInt16(sampleData, 2) shouldBe 0xC2C1.toShort()
         }
     }
 
     "getUShort" - {
         "low values" {
-            LittleEndian.getUShort(sampleData, 0) shouldBe 0x0201U.toUShort()
+            LittleEndian.getUInt16(sampleData, 0) shouldBe 0x0201U.toUShort()
         }
         "high values" {
-            LittleEndian.getUShort(sampleData, 2) shouldBe 0xC2C1U.toUShort()
+            LittleEndian.getUInt16(sampleData, 2) shouldBe 0xC2C1U.toUShort()
         }
     }
 })
