@@ -50,9 +50,9 @@ value class UInt32 private constructor(private val rawValue: UInt) :
     override fun toLong(): Long = unwrap().toLong()
     override fun toULong(): ULong = unwrap().toULong()
 
-    override fun toHexString(hexFormat: HexFormat): String = unwrap().toHexString(hexFormat)
+    override fun toHexString(hexFormat: HexFormat): String = raw.toHexString(hexFormat)
+    override fun toString(radix: Int): String = raw.toString(radix)
     override fun toString(): String = defaultToString()
-    override fun toString(radix: Int): String = unwrap().toString(radix)
 
     override fun compareTo(other: UInt32): Int = unwrap().compareTo(other.unwrap())
 

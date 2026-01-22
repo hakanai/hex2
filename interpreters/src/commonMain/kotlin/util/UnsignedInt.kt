@@ -23,12 +23,23 @@ interface UnsignedInt<U : UnsignedInt<U>> :
     Comparable<U> {
 
     /**
+     * Converts to a hex string.
+     *
+     * @param hexFormat the format to use. Defaults to [HexFormat.Default].
+     * @return the hex string.
+     */
+    fun toHexString(hexFormat: HexFormat = HexFormat.Default): String
+
+    /**
+     * Implementations are expected to implement the default `toString` by delegating to this method.
+     */
+    fun defaultToString(): String = toHexString(HexFormat { number { prefix = "0x" }})
+
+    /**
      * Converts to string.
      *
      * @param radix the radix to use. Note that this has no default value, because giving it
      *   a default value would cause this method to clash with the default [toString].
-     *   Implementations are expected to implement the default `toString` by delegating to
-     *   this method, with `radix = 10`.
      */
     fun toString(radix: Int): String
 

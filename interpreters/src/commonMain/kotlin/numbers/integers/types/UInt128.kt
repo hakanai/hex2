@@ -317,7 +317,7 @@ class UInt128 internal constructor(
      * @param format the HexFormat to use for formatting. Defaults to [HexFormat.Default].
      * @return the result of formatting this value using the specified format.
      */
-    fun toHexString(hexFormat: HexFormat = HexFormat.Default): String = uint128ToHex(this, hexFormat)
+    override fun toHexString(hexFormat: HexFormat): String = uint128ToHex(this, hexFormat)
 
     /**
      * Converts to a string representation using the given radix.
@@ -327,7 +327,7 @@ class UInt128 internal constructor(
      */
     override fun toString(radix: Int): String = uint128ToString(this, radix)
 
-    override fun toString(): String = toString(radix = 10)
+    override fun toString(): String = defaultToString()
 
     //endregion
 

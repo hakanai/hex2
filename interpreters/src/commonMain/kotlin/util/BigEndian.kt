@@ -14,7 +14,7 @@ import garden.ephemeral.hex.interpreters.numbers.integers.types.UInt64.Companion
  * Little Endian utilities.
  */
 object BigEndian {
-    fun getSInt16(binary: Binary, position: Long): Short {
+    fun getShort(binary: Binary, position: Long): Short {
         val buffer = binary.readToNewBuffer(position, 2)
         return ((buffer[0].toUByte().toInt() shl 8) or
                 buffer[1].toUByte().toInt()).toShort()

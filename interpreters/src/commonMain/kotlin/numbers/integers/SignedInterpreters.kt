@@ -21,7 +21,7 @@ object SignedInterpreters {
      */
     val SINT16_BE: FixedLengthInterpreter<SInt16Value> =
         FixedLengthInterpreter<SInt16Value>(identifier = "sint2be", valueLength = 2) { binary, position ->
-            SInt16Value(BigEndian.getSInt16(binary, position))
+            SInt16Value(BigEndian.getShort(binary, position))
         }
 
     /**
