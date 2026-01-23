@@ -41,6 +41,10 @@ configure<KotlinMultiplatformExtension> {
     sourceSets {
         commonTest {
             dependencies {
+                if (project.path != ":test-util") {
+                    implementation(project(":test-util"))
+                }
+
                 implementation(libs.kotest.framework.engine)
                 implementation(libs.kotest.assertions.core)
                 implementation(libs.kotest.property)
@@ -54,6 +58,7 @@ configure<KotlinMultiplatformExtension> {
     }
 }
 
+// XXX: Maybe this task isn't actually loaded by default either. Is it from `java-base` also?
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     testLogging {
@@ -62,4 +67,9 @@ tasks.withType<Test>().configureEach {
         events = setOf(TestLogEvent.FAILED, TestLogEvent.PASSED)
         exceptionFormat = TestExceptionFormat.FULL
     }
+}
+
+// Lazy application of plugin means projects which don't use Java don't have to load it
+project.plugins.withId("java-base") {
+    apply(plugin = "conventions.java-base")
 }

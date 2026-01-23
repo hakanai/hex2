@@ -1,5 +1,6 @@
 package garden.ephemeral.hex.interpreters.numbers.integers.types
 
+import garden.ephemeral.hex.testing.standardCheckAll
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.core.spec.style.scopes.FreeSpecContainerScope
@@ -9,7 +10,6 @@ import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int
-import io.kotest.property.checkAll
 
 class UInt128Spec : FreeSpec({
     val zero = UInt128.ZERO
@@ -262,7 +262,7 @@ class UInt128Spec : FreeSpec({
 
         "properties" - {
             "round tripping to and from hex string" {
-                checkAll(iterations = 20_000, Arb.uint128()) { value ->
+                standardCheckAll(Arb.uint128()) { value ->
                     val string = value.toHexString()
                     string.hexToUInt128() shouldBe value
                 }
@@ -345,7 +345,7 @@ class UInt128Spec : FreeSpec({
 
         "properties" - {
             "round tripping to and from string" {
-                checkAll(iterations = 20_000, Arb.uint128(), Arb.int(2..36)) { value, radix ->
+                standardCheckAll(Arb.uint128(), Arb.int(2..36)) { value, radix ->
                     val string = value.toString(radix)
                     string.toUInt128(radix = radix) shouldBe value
                 }
@@ -387,18 +387,18 @@ class UInt128Spec : FreeSpec({
 
             "properties" - {
                 "additive identity: 0 + a = a + 0 = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a + zero) shouldBe a
                         (zero + a) shouldBe a
                     }
                 }
                 "commutative: a + b = b + a" {
-                    checkAll(iterations = 20_000, Arb.uint128(), Arb.uint128()) { a, b ->
+                    standardCheckAll(Arb.uint128(), Arb.uint128()) { a, b ->
                         (a + b) shouldBe (b + a)
                     }
                 }
                 "associative: (a + b) + c = a + (b + c)" {
-                    checkAll(iterations = 20_000, Arb.uint128(), Arb.uint128(), Arb.uint128()) { a, b, c ->
+                    standardCheckAll(Arb.uint128(), Arb.uint128(), Arb.uint128()) { a, b, c ->
                         ((a + b) + c) shouldBe (a + (b + c))
                     }
                 }
@@ -426,12 +426,12 @@ class UInt128Spec : FreeSpec({
 
             "properties" - {
                 "additive identity: a - 0 = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a - zero) shouldBe a
                     }
                 }
                 "consistency with addition: when a + b = c, c - a = b" {
-                    checkAll(iterations = 20_000, Arb.uint128(), Arb.uint128()) { a, b ->
+                    standardCheckAll(Arb.uint128(), Arb.uint128()) { a, b ->
                         val c = a + b
                         (c - a) shouldBe b
                     }
@@ -480,13 +480,13 @@ class UInt128Spec : FreeSpec({
 
             "properties" - {
                 "multiplicative identity: (a)(1) = 1a = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a * one) shouldBe a
                         (one * a) shouldBe a
                     }
                 }
                 "distributive over addition: a(b + c) = ab + ac, (a + b)c = ac + bc" {
-                    checkAll(iterations = 20_000, Arb.uint128(), Arb.uint128(), Arb.uint128()) { a, b, c ->
+                    standardCheckAll(Arb.uint128(), Arb.uint128(), Arb.uint128()) { a, b, c ->
                         (a * (b + c)) shouldBe (a * b + a * c)
                         ((a + b) * c) shouldBe (a * c + b * c)
                     }
@@ -547,14 +547,14 @@ class UInt128Spec : FreeSpec({
 
             "properties" - {
                 "multiplicative identity: a / 1 = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         val (q, r) = a.divRem(one)
                         q shouldBe a
                         r shouldBe zero
                     }
                 }
                 "consistency with multiplication: when a / b = q rem r, bq + r = a and r < b" {
-                    checkAll(iterations = 20_000, Arb.uint128(), Arb.uint128().nonZero()) { a, b ->
+                    standardCheckAll(Arb.uint128(), Arb.uint128().nonZero()) { a, b ->
                         val (q, r) = a.divRem(b)
                         (b * q + r) shouldBe a
                         r shouldBeLessThan b
@@ -615,7 +615,7 @@ class UInt128Spec : FreeSpec({
 
             "properties" - {
                 "if a << b = c, then c >> b = a" {
-                    checkAll(iterations = 20_000, Arb.uint128(), Arb.int(0..127)) { aRaw, k ->
+                    standardCheckAll(Arb.uint128(), Arb.int(0..127)) { aRaw, k ->
                         val mask = (one shl (128 - k)) - one
                         val a = aRaw and mask
                         val c = a shl k
@@ -628,43 +628,43 @@ class UInt128Spec : FreeSpec({
         "boolean operations" - {
             "properties" - {
                 "a and 0 = 0 and a = 0" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a and zero) shouldBe zero
                         (zero and a) shouldBe zero
                     }
                 }
                 "a and a = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a and a) shouldBe a
                     }
                 }
 
                 "a or 0 = 0 or a = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a or zero) shouldBe a
                         (zero or a) shouldBe a
                     }
                 }
                 "a or a = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a or a) shouldBe a
                     }
                 }
 
                 "a xor 0 = 0 xor a = a" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a xor zero) shouldBe a
                         (zero xor a) shouldBe a
                     }
                 }
                 "a xor a = 0" {
-                    checkAll(iterations = 20_000, Arb.uint128()) { a ->
+                    standardCheckAll(Arb.uint128()) { a ->
                         (a xor a) shouldBe zero
                     }
                 }
 
                 "a and b or a and c = a and (b or c)" {
-                    checkAll(iterations = 20_000, Arb.uint128(), Arb.uint128(), Arb.uint128()) { a, b, c ->
+                    standardCheckAll(Arb.uint128(), Arb.uint128(), Arb.uint128()) { a, b, c ->
                         ((a and b) or (a and c)) shouldBe (a and (b or c))
                     }
                 }
